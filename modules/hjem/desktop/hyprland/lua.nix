@@ -206,7 +206,7 @@ let
     if dispatcher == "exec" then
       "hl.dsp.exec_cmd(" + luaString arg + ")"
     else if dispatcher == "killactive" then
-      "hl.dsp.window.kill()"
+      "hl.dsp.window.close()"
     else if dispatcher == "layoutmsg" then
       "hl.dsp.layout(" + luaString arg + ")"
     else if dispatcher == "togglegroup" then
