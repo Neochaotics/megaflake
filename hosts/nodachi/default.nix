@@ -178,6 +178,7 @@ in
     uwsm-session = {
       enable = true;
       user = username;
+      compositor = "hyprland-uwsm.desktop";
     };
     tailscale = {
       enable = lib.mkForce false;
