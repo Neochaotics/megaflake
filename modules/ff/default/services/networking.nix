@@ -1,4 +1,6 @@
 {
+  networking.dhcpcd.enable = false;
+
   networking.networkmanager = {
     enable = true;
     connectionConfig."ipv6.ip6-privacy" = 2;
