@@ -61,8 +61,8 @@
       url = "github:getpaseo/paseo";
     };
     freedpom = {
-      url = "path:/home/quinno/Documents/projects/freedpom/flake/";
-      inputs.nixpkgs.follows = "nixpkgs-stable";
+      url = "git+https://codeberg.org/FREEDPOM/flake.git?ref=quest-l0";
+      #inputs.nixpkgs.follows = "nixpkgs-stable";
     };
     fluxcast-flake.url = "github:noblepayne/fluxcast-flake";
   };

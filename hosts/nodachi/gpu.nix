@@ -11,6 +11,8 @@ let
   lactConfig = pkgs.writeText "lact-config.yaml" ''
     daemon:
       log_level: warn
+      # Allow the desktop user to switch profiles with `lact-vr` without sudo.
+      admin_user: quinno
 
     gpus:
       1002:73A5-1DA2:441D-0000:03:00.0:
@@ -111,6 +113,7 @@ let
                 75: 0.9
                 90: 1.0
 
+    # VR has no automatic rule: use `lact-vr on` and `lact-vr off`.
     auto_switch_profiles: true
   '';
 in

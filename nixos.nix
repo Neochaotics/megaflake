@@ -18,6 +18,15 @@
           # Expose freedpom's local packages (used by freedpom modules e.g. steam)
           (_final: _prev: {
             local.proton-cachyos-bin = inputs.freedpom.packages.${system}.proton-cachyos-bin;
+            local.lact-vr = inputs.freedpom.packages.${system}.lact-vr;
+          })
+          # freedpom modules read `pkgs.unstable`; supply the alias here so the
+          # one package set every module receives carries the unstable packages.
+          (final: _prev: {
+            unstable = import inputs.nixpkgs-unstable {
+              inherit (final) config;
+              system = final.stdenv.hostPlatform.system;
+            };
           })
         ];
       };

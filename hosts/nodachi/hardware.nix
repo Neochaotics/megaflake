@@ -66,6 +66,7 @@
       "transparent_hugepage=always" # Better memory management for Zen architecture
       "amdgpu.hw_i2c=1" # Enable hardware I2C
       "nowatchdog"
+      "cfg80211.ieee80211_regdom=US" # Persist WiFi regdomain so 5GHz AP (ch149) can start without an external hint
     ];
   };
   powerManagement = {
@@ -84,7 +85,6 @@
 
   boot.tmp.useZram = true;
   services = {
-    scx.enable = false;
     udev.extraRules = ''
       # CTRL Keyboard (04d8:eed2)
       SUBSYSTEM=="usb", ATTR{idVendor}=="04d8", ATTR{idProduct}=="eed2", ATTR{power/control}="on", ATTR{power/autosuspend}="-1"
@@ -115,5 +115,6 @@
       };
     };
     i2c.enable = true;
+    wirelessRegulatoryDatabase = true;
   };
 }

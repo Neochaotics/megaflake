@@ -86,10 +86,13 @@ in
     inputs.freedpom.modules.nixos.nix-daemon
     inputs.freedpom.modules.nixos.performance
     inputs.freedpom.modules.nixos.steam
+    inputs.freedpom.modules.nixos.vr
+    inputs.freedpom.modules.nixos.vr-ap
     ./disk-primary.nix
     ./disk-secondary.nix
     ./hardware.nix
     ./gpu.nix
+    ./rocm.nix
   ];
 
   environment.systemPackages = with pkgs; [
@@ -142,6 +145,8 @@ in
       # Opencode via freedpom's single consolidated hjem module
       # (config + tooling + skills; v2 schema, opencode/big-pickle default).
       inputs.freedpom.modules.hjem.opencode
+      # WiVRn client runtime selection for Steam games.
+      inputs.freedpom.modules.hjem.vr
     ];
     # hjem modules cannot see flake inputs by default.
     specialArgs.inputs = inputs;
@@ -209,6 +214,7 @@ in
   };
 
   networking.nameservers = [ "10.0.1.1" ];
+  networking.nat.externalInterface = "enp13s0";
 
   freedpom = {
     windowManagers.hyprland.enable = true;
@@ -219,7 +225,6 @@ in
             role = "admin";
             userOptions = {
               packages = with pkgs; [
-                zed-editor
                 inputs.sone-jam.packages.x86_64-linux.sone
                 #limo
                 stremio-linux-shell

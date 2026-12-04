@@ -34,7 +34,6 @@ in
       consoleLogLevel = lib.mkForce 0;
       initrd = {
         includeDefaultModules = lib.mkDefault false;
-        systemd.enable = true;
       };
     };
   };
