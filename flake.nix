@@ -37,8 +37,8 @@
     };
 
     /*
-      Hyprland 0.57 reads hypr/hyprland.lua, which _lib/formats/hyprlua.nix
-      renders. Pin the latest release; `main` is unstable.
+      Hyprland 0.57 reads hypr/hyprland.lua. The hjem module renders it with
+      nixpkgs' lib.generators.toLua. Pin the latest release; `main` is unstable.
     */
     hyprland.url = "github:hyprwm/Hyprland/v0.57.2";
 

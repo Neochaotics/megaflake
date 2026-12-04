@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.hjem.zsh =
     # zsh configuration.
     #
@@ -10,7 +9,6 @@ _:
     # `.zshrc` is byte-identical.
     {
       config,
-      flib,
       lib,
       pkgs,
       ...
@@ -18,7 +16,42 @@ _:
     let
       cfg = config.programs.zsh;
 
-      inherit (flib) shell;
+      export =
+        n: v:
+        let
+          value = if builtins.isBool v then lib.boolToString v else toString v;
+        in
+        ''export ${n}="${value}"'';
+
+      exportAll =
+        vars:
+        lib.concatStringsSep "\n" (lib.mapAttrsToList export (lib.filterAttrs (_k: v: v != null) vars));
+
+      wrapLines =
+        items: maxWidth:
+        let
+          step =
+            acc: item:
+            let
+              potentialLine = if acc.currentLine == "" then item else "${acc.currentLine} ${item}";
+            in
+            if lib.stringLength potentialLine <= maxWidth then
+              acc // { currentLine = potentialLine; }
+            else
+              acc
+              // {
+                finishedLines = acc.finishedLines ++ [ acc.currentLine ];
+                currentLine = item;
+              };
+          foldResult = lib.foldl' step {
+            finishedLines = [ ];
+            currentLine = "";
+          } items;
+        in
+        foldResult.finishedLines ++ lib.optional (foldResult.currentLine != "") foldResult.currentLine;
+
+      formatShellArrayContent =
+        items: "\n  ${lib.concatStringsSep "\n  " (wrapLines (map lib.escapeShellArg items) 78)}\n";
 
       inherit (lib)
         concatStringsSep
@@ -40,7 +73,7 @@ _:
           map (line: if line == "" then "" else "  ${line}") (lib.splitString "\n" str)
         );
 
-      envVarsStr = shell.exportAll cfg.sessionVariables;
+      envVarsStr = exportAll cfg.sessionVariables;
 
       sessionVarsStr = lib.removeSuffix "\n" ''
         # Environment variables
@@ -146,7 +179,7 @@ _:
         order = 950;
         text = ''
           # Set shell options
-          set_opts=(${shell.formatShellArrayContent setOptions})
+          set_opts=(${formatShellArrayContent setOptions})
           for opt in "''${set_opts[@]}"; do
             setopt "$opt"
           done
@@ -484,7 +517,7 @@ _:
         ''
         + lib.optionalString (dotDirAbs != config.directory) ''
 
-          ${shell.export "ZDOTDIR" dotDirAbs}
+          ${export "ZDOTDIR" dotDirAbs}
         ''
         + lib.optionalString (cfg.envExtra != "") "\n${cfg.envExtra}";
 

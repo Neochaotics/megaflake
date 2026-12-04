@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.hjem.hypridle =
     # hypridle configuration and user service.
     #
@@ -15,8 +14,8 @@ _:
       ...
     }:
     let
-      cfg = config.desktop.hypridle;
-      hyprland = config.desktop.hyprland;
+      cfg = config.desktops.hypridle;
+      hyprland = config.desktops.hyprland;
 
       hyprconf = flib.formats.hyprconf;
 
@@ -38,7 +37,7 @@ _:
       confPath = "${pkgs.writeText "hm_hyprhypridle.conf" confText}";
     in
     {
-      options.desktop.hypridle = {
+      options.desktops.hypridle = {
         enable = lib.mkEnableOption "hypridle";
 
         package = lib.mkOption {

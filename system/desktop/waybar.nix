@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.hjem.waybar =
     # waybar configuration.
     #
@@ -14,7 +13,7 @@ _:
       ...
     }:
     let
-      cfg = config.desktop.waybar;
+      cfg = config.desktops.waybar;
 
       jsonFormat = pkgs.formats.json { };
 
@@ -38,7 +37,7 @@ _:
       ) cfg.settings;
     in
     {
-      options.desktop.waybar = {
+      options.desktops.waybar = {
         enable = lib.mkEnableOption "waybar";
 
         package = lib.mkPackageOption pkgs "waybar" { };

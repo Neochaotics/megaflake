@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.hjem.bash =
     # bash configuration.
     #
@@ -8,7 +7,6 @@ _:
     # `.bashrc` use the same templates, so they are byte-identical.
     {
       config,
-      flib,
       lib,
       pkgs,
       ...
@@ -16,7 +14,17 @@ _:
     let
       cfg = config.programs.bash;
 
-      inherit (flib) shell;
+      exportAll =
+        vars:
+        lib.concatStringsSep "\n" (
+          lib.mapAttrsToList (
+            n: v:
+            let
+              value = if builtins.isBool v then lib.boolToString v else toString v;
+            in
+            ''export ${n}="${value}"''
+          ) (lib.filterAttrs (_k: v: v != null) vars)
+        );
 
       writeBashScript =
         name: text:
@@ -217,7 +225,7 @@ _:
             files.".profile".source = writeBashScript "profile" ''
               . "${config.system.session.variablesPackage}/etc/profile.d/hm-session-vars.sh"
 
-              ${shell.exportAll cfg.sessionVariables}
+              ${exportAll cfg.sessionVariables}
 
               ${cfg.profileExtra}
             '';

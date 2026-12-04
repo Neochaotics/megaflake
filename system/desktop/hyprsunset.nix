@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.hjem.hyprsunset =
     # hyprsunset configuration.
     #
@@ -14,8 +13,8 @@ _:
       ...
     }:
     let
-      cfg = config.desktop.hyprland.sunset;
-      hyprland = config.desktop.hyprland;
+      cfg = config.desktops.hyprland.sunset;
+      hyprland = config.desktops.hyprland;
 
       hyprconf = flib.formats.hyprconf;
 
@@ -35,7 +34,7 @@ _:
       };
     in
     {
-      options.desktop.hyprland.sunset = {
+      options.desktops.hyprland.sunset = {
         enable = lib.mkEnableOption "hyprsunset";
 
         package = lib.mkPackageOption pkgs "hyprsunset" { };
