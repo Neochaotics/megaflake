@@ -74,6 +74,10 @@
   outputs =
     inputs:
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-      imports = (import ./_lib/import-tree.nix { lib = inputs.nixpkgs.lib; }) ./.;
+      imports =
+        (import (inputs.freedpom.inputs.lib + "/import-tree.nix") {
+          lib = inputs.nixpkgs.lib;
+        })
+          ./.;
     };
 }

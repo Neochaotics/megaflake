@@ -138,7 +138,6 @@
           inputs.self.modules.hjem.pointer-cursor
           inputs.self.modules.hjem.bash
           inputs.self.modules.hjem.zsh
-          inputs.self.modules.hjem.ssh
           inputs.self.modules.hjem.ssh-agent
           inputs.self.modules.hjem.firefox
           inputs.self.modules.hjem.firefox-search

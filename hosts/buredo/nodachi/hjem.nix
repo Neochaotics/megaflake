@@ -241,59 +241,6 @@
         fzf.enable = true;
         zoxide.enable = true;
 
-        ssh = {
-          enable = true;
-          enableDefaultConfig = true;
-          matchBlocks = {
-            github = {
-              hostname = "github.com";
-              identityFile = [ "/home/quinno/.ssh/ssh_id_ed25519_key" ];
-              identitiesOnly = true;
-              addKeysToAgent = "yes";
-            };
-            "gitlab.com" = {
-              hostname = "gitlab.com";
-              identityFile = [ "/home/quinno/.ssh/id_isc_gitlab" ];
-              identitiesOnly = true;
-              addKeysToAgent = "yes";
-            };
-            "codeberg.org" = {
-              hostname = "codeberg.org";
-              identityFile = [ "/home/quinno/.ssh/id_codeberg" ];
-              identitiesOnly = true;
-              addKeysToAgent = "yes";
-            };
-            "capuchin-us-ne" = {
-              hostname = "5.161.179.69";
-              identityFile = [ "/home/quinno/.ssh/id_codeberg" ];
-              identitiesOnly = true;
-              addKeysToAgent = "yes";
-            };
-            kogatana = {
-              hostname = "kogatana";
-              identityFile = [ "/home/quinno/.ssh/id_codeberg" ];
-              identitiesOnly = true;
-              addKeysToAgent = "yes";
-            };
-            "*" = {
-              addKeysToAgent = "yes";
-              compression = false;
-              controlMaster = "no";
-              controlPath = "/home/quinno/.config/ssh/master-%r@%n:%p";
-              controlPersist = "no";
-              forwardAgent = true;
-              hashKnownHosts = false;
-              identitiesOnly = true;
-              serverAliveCountMax = 3;
-              serverAliveInterval = 0;
-              userKnownHostsFile = "/home/quinno/.config/ssh/known_hosts";
-            };
-            sk = {
-              identityFile = [ "/home/quinno/.config/ssh/id_ed25519_key_sk" ];
-            };
-          };
-        };
-
         zsh = {
           enable = true;
           autosuggestion = {
@@ -320,6 +267,54 @@
       };
 
       services.sshAgent.enable = true;
+
+      files.".ssh/config".text = ''
+        Host github
+          HostName github.com
+          IdentityFile /home/quinno/.ssh/ssh_id_ed25519_key
+          IdentitiesOnly yes
+          AddKeysToAgent yes
+
+        Host gitlab.com
+          HostName gitlab.com
+          IdentityFile /home/quinno/.ssh/id_isc_gitlab
+          IdentitiesOnly yes
+          AddKeysToAgent yes
+
+        Host codeberg.org
+          HostName codeberg.org
+          IdentityFile /home/quinno/.ssh/id_codeberg
+          IdentitiesOnly yes
+          AddKeysToAgent yes
+
+        Host capuchin-us-ne
+          HostName 5.161.179.69
+          IdentityFile /home/quinno/.ssh/id_codeberg
+          IdentitiesOnly yes
+          AddKeysToAgent yes
+
+        Host kogatana
+          HostName kogatana
+          IdentityFile /home/quinno/.ssh/id_codeberg
+          IdentitiesOnly yes
+          AddKeysToAgent yes
+
+        Host sk
+          IdentityFile /home/quinno/.config/ssh/id_ed25519_key_sk
+
+        Host *
+          AddKeysToAgent yes
+          Compression no
+          ControlMaster no
+          ControlPath /home/quinno/.config/ssh/master-%r@%n:%p
+          ControlPersist no
+          ForwardAgent yes
+          HashKnownHosts no
+          IdentitiesOnly yes
+          ServerAliveCountMax 3
+          ServerAliveInterval 0
+          UserKnownHostsFile /home/quinno/.config/ssh/known_hosts
+      '';
 
       rum = {
         environment.hideWarning = true;
@@ -1075,6 +1070,7 @@
         gh
         nil
         nixd
+        openssh
         wireguard-tools
         nvd
         nix-output-monitor
