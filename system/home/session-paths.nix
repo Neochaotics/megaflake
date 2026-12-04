@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.hjem.session-paths =
     # Session variables that home-manager's `i18n` and `xdg.portal` modules
     # contributed. Both are small enough to live here rather than in a module of

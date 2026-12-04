@@ -15,24 +15,31 @@
   };
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-
-    flake-parts.url = "github:hercules-ci/flake-parts";
-    treefmt-nix.url = "github:numtide/treefmt-nix";
+    /*
+      The base package set comes from freedpom's stable input. This flake
+      declares no nixpkgs of its own.
+    */
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "freedpom/nixpkgs";
+    };
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "freedpom/nixpkgs";
+    };
 
     disko = {
       url = "github:nix-community/disko";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "freedpom/nixpkgs";
     };
 
     hjem = {
       url = "github:feel-co/hjem";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "freedpom/nixpkgs";
     };
     hjem-rum = {
       url = "github:snugnug/hjem-rum";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "freedpom/nixpkgs";
       inputs.hjem.follows = "hjem";
     };
 
@@ -46,20 +53,26 @@
       The freedpom nix-mineral aspect imports this module from the consuming
       flake's inputs, so it must stay declared here.
     */
-    nix-mineral.url = "github:cynicsketch/nix-mineral";
+    nix-mineral = {
+      url = "github:cynicsketch/nix-mineral";
+      inputs.nixpkgs.follows = "freedpom/nixpkgs";
+    };
 
-    paseo.url = "github:getpaseo/paseo";
+    paseo = {
+      url = "github:getpaseo/paseo";
+      inputs.nixpkgs.follows = "freedpom/nixpkgs";
+    };
 
     firefox-addons = {
       url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "freedpom/nixpkgs";
     };
 
     /*
-      Temporary: the personal host still consumes the quest-l0 branch for the
-      VR modules. Remove this input when the host moves to the reorg branch.
+      platform-reorg is the 26.11 branch. It carries the VR, ROCm, and LACT
+      modules this host consumes.
     */
-    freedpom.url = "git+https://codeberg.org/FREEDPOM/flake.git?ref=quest-l0";
+    freedpom.url = "git+https://codeberg.org/FREEDPOM/flake.git?ref=platform-reorg";
 
     packages = {
       url = "path:./_packages";
@@ -76,7 +89,7 @@
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports =
         (import (inputs.freedpom.inputs.lib + "/import-tree.nix") {
-          lib = inputs.nixpkgs.lib;
+          lib = inputs.freedpom.inputs.nixpkgs.lib;
         })
           ./.;
     };

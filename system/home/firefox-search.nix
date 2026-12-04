@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.hjem.firefox-search =
     # Firefox search engine configuration.
     #

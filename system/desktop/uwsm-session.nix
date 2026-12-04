@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.nixos.uwsm-session =
     # uwsm session launcher on tty1.
     #

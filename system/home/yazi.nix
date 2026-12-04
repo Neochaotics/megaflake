@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.hjem.yazi =
     # yazi shell integration.
     #

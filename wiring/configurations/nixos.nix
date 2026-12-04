@@ -21,7 +21,7 @@
   config.flake.nixosConfigurations = lib.mapAttrs (
     name:
     { module, ... }:
-    inputs.nixpkgs.lib.nixosSystem {
+    inputs.freedpom.inputs.nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       specialArgs = { inherit inputs; };
       modules = [

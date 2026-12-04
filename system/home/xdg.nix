@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.hjem.xdg =
     # XDG base directories, user directories and MIME associations.
     #

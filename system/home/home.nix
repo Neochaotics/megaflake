@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.hjem.home =
     # Shared user-home options that Home Manager used to provide.
     #

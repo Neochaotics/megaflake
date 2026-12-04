@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.hjem.pointer-cursor =
     # Pointer cursor configuration.
     #

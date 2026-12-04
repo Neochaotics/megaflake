@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.hjem.session =
     # Session environment: exports the session variables Home Manager used to
     # export, writes `environment.d/10-home-manager.conf` for systemd, and builds

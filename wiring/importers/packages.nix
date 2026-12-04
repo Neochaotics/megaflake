@@ -32,7 +32,7 @@ in
       ...
     }:
     let
-      pkgs = import inputs.nixpkgs {
+      pkgs = import inputs.freedpom.inputs.nixpkgs {
         inherit system;
         config.allowUnfree = true;
         overlays = [
@@ -43,7 +43,7 @@ in
             };
           })
           (final: _prev: {
-            unstable = import inputs.nixpkgs-unstable {
+            unstable = import inputs.freedpom.inputs.nixpkgs-unstable {
               inherit (final) config;
               system = final.stdenv.hostPlatform.system;
             };

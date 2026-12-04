@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.hjem.zoxide =
     # zoxide configuration.
     #

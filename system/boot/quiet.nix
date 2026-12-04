@@ -4,7 +4,7 @@
     {
       /*
         Local boot-quiet. freedpom's version also sets boot.initrd.verbose,
-        which nixpkgs-unstable removed with scripted stage 1.
+        which newer nixpkgs removed with scripted stage 1.
       */
       boot.kernelParams = [
         "quiet"

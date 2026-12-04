@@ -1,5 +1,4 @@
-_:
-{
+_: {
   flake.modules.hjem.ssh-agent =
     # OpenSSH agent and SSH_AUTH_SOCK propagation.
     #
