@@ -1,5 +1,5 @@
 {
-  description = "NixOS System Configuration";
+  description = "quinno's admin/dev machine, staged in freedpom's tree layout";
 
   nixConfig = {
     extra-substituters = [
@@ -15,37 +15,17 @@
   };
 
   inputs = {
-    sone-jam = {
-      url = "git+https://codeberg.org/blimbus/sone-jam";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    treefmt-nix.url = "github:numtide/treefmt-nix";
+
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    agenix = {
-      url = "github:ryantm/agenix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    agenix-rekey = {
-      url = "github:oddlama/agenix-rekey";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    flake-parts.url = "github:hercules-ci/flake-parts";
-    flake-root.url = "github:srid/flake-root";
-    treefmt-nix.url = "github:numtide/treefmt-nix";
-    firefox-addons = {
-      url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    hyprland = {
-      url = "github:hyprwm/Hyprland";
-    };
-    nix-mineral.url = "github:cynicsketch/nix-mineral";
-    preservation.url = "github:nix-community/preservation";
+
     hjem = {
       url = "github:feel-co/hjem";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -55,50 +35,45 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.hjem.follows = "hjem";
     };
-    # Opencode comes via freedpom (single consolidated hjem module +
-    # pinned opencode v2 package); no separate input here.
-    paseo = {
-      url = "github:getpaseo/paseo";
+
+    /*
+      Hyprland 0.57 reads hypr/hyprland.lua, which _lib/formats/hyprlua.nix
+      renders. Pin the latest release; `main` is unstable.
+    */
+    hyprland.url = "github:hyprwm/Hyprland/v0.57.2";
+
+    /*
+      The freedpom nix-mineral aspect imports this module from the consuming
+      flake's inputs, so it must stay declared here.
+    */
+    nix-mineral.url = "github:cynicsketch/nix-mineral";
+
+    paseo.url = "github:getpaseo/paseo";
+
+    firefox-addons = {
+      url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
-    freedpom = {
-      url = "git+https://codeberg.org/FREEDPOM/flake.git?ref=quest-l0";
-      #inputs.nixpkgs.follows = "nixpkgs-stable";
+
+    /*
+      Temporary: the personal host still consumes the quest-l0 branch for the
+      VR modules. Remove this input when the host moves to the reorg branch.
+    */
+    freedpom.url = "git+https://codeberg.org/FREEDPOM/flake.git?ref=quest-l0";
+
+    packages = {
+      url = "path:./_packages";
+      flake = false;
     };
-    fluxcast-flake.url = "github:noblepayne/fluxcast-flake";
+    lib = {
+      url = "path:./_lib";
+      flake = false;
+    };
   };
+
   outputs =
-    inputs@{
-      flake-parts,
-      ...
-    }:
-    flake-parts.lib.mkFlake { inherit inputs; } {
-      systems = [
-        "x86_64-linux"
-      ];
-
-      imports = [
-        inputs.flake-root.flakeModule
-        inputs.agenix-rekey.flakeModule
-        inputs.treefmt-nix.flakeModule
-        inputs.flake-parts.flakeModules.easyOverlay
-        inputs.flake-parts.flakeModules.modules
-        ./nixos.nix
-        ./pkgs.nix
-      ];
-
-      perSystem =
-        { config, ... }:
-        {
-          treefmt.config = {
-            inherit (config.flake-root) projectRootFile;
-            programs = {
-              nixfmt.enable = true;
-              deadnix.enable = true;
-            };
-          };
-        };
-
-      flake.nixosModules.ffDefault = ./modules/ff/nixosModules.nix;
-      flake.hjemModules.default = ./modules/hjem;
+    inputs:
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = (import ./_lib/import-tree.nix { lib = inputs.nixpkgs.lib; }) ./.;
     };
 }
