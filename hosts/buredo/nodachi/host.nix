@@ -96,6 +96,18 @@
       };
 
       nix-mineral.preset = [ "compatibility" ];
+      /*
+        Keep SMT and the normal CPU mitigations, drop PTI on AMD, and disable
+        the memory-debug options that add boot and gaming overhead.
+      */
+      nix-mineral.settings.kernel = {
+        cpu-mitigations = "smt-on";
+        pti = false;
+        slab-debug = false;
+        zero-alloc = false;
+        kfence = false;
+        vdso32 = true;
+      };
       security.sudo-rs.execWheelOnly = true;
 
       /*

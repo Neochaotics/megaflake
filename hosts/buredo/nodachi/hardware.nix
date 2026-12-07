@@ -56,7 +56,16 @@
           "hid-generic"
           "usbhid"
         ];
-        kernelModules = [ "it87" ];
+        /*
+          Kernel 7.3 splits the AMD Promontory 21 USB host driver out of
+          xhci_pci. The keyboard's controller is 1022:43f7, so load it before
+          the LUKS prompt.
+        */
+        initrd.kernelModules = [ "xhci_pci_prom21" ];
+        kernelModules = [
+          "it87"
+          "xhci_pci_prom21"
+        ];
         extraModprobeConfig = ''
           options it87 ignore_resource_conflict=1
         '';
