@@ -14,15 +14,18 @@
         inputs.self.modules.nixos.boot-loader-systemd
         inputs.self.modules.nixos.boot-quiet
         inputs.self.modules.nixos.displays
+        inputs.self.modules.nixos.dolphin-emu
         inputs.self.modules.nixos.fuc
         inputs.self.modules.nixos.lact
         inputs.self.modules.nixos.networkmanager
+        inputs.self.modules.nixos.nix-maintenance
         inputs.self.modules.nixos.paseo
         inputs.self.modules.nixos.rocm
         inputs.self.modules.nixos.ssh-desktop
         inputs.self.modules.nixos.tcp-tuning
         inputs.self.modules.nixos.uutils
         inputs.self.modules.nixos.uwsm-session
+        inputs.self.modules.nixos.webcam-controls
 
         inputs.freedpom.modules.nixos.ananicy
         inputs.freedpom.modules.nixos.desktop-hyprland-portal
@@ -46,6 +49,9 @@
 
       services = {
         resolved.enable = true;
+        # The router's static tenant answers are unsigned; nodachi trusts the
+        # router for DNS and does not validate DNSSEC itself.
+        resolved.settings.Resolve.DNSSEC = "no";
         netbird = {
           enable = true;
           ui.enable = true;
@@ -88,6 +94,7 @@
           enableVirtualCamera = true;
           plugins = with pkgs.obs-studio-plugins; [
             droidcam-obs
+            obs-backgroundremoval
           ];
         };
 
@@ -121,6 +128,28 @@
           enable = true;
           renderUsers = [ "quinno" ];
         };
+
+        /*
+          The C615 is a UVC 1.0 device: the control values live in the camera,
+          not the driver, so they reset on every replug. OBS also rewrites the
+          power-line and exposure controls each time it opens the device.
+        */
+        hardware.webcamControls = {
+          enable = true;
+          deviceName = "HD Webcam C615";
+          vendorId = "046d";
+          productId = "082c";
+          controls = [
+            "power_line_frequency=2"
+            "auto_exposure=3"
+            "white_balance_automatic=1"
+            "brightness=128"
+            "contrast=32"
+            "saturation=32"
+            "sharpness=22"
+          ];
+        };
+
         services.paseo = {
           enable = true;
           user = "quinno";
@@ -156,6 +185,7 @@
           inputs.self.modules.hjem.eza
           inputs.self.modules.hjem.fzf
           inputs.self.modules.hjem.gitui
+          inputs.self.modules.hjem.dolphin-emu
           inputs.self.modules.hjem.zoxide
           inputs.self.modules.hjem.yazi
           inputs.self.modules.hjem.waybar
