@@ -6,6 +6,38 @@
       pkgs,
       ...
     }:
+    let
+      /*
+        Pinned model catalog owned by this host. Each model is one fixed-output
+        derivation; bump rev + hash together (hash is the recursive/NAR sha256
+        of the tree). `include` globs are resolved against the pinned revision
+        inside the build, and the tree hash pins the result.
+
+        For a new model set hash = lib.fakeHash; the first build fails with
+        "got: sha256-…". Pin that value and switch again.
+      */
+      models = {
+        coder = {
+          repo = "peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF";
+          rev = "dd9b8f8be29bd939afe0fb5c712f09ed1ff87bb6";
+          hash = "sha256-x87lCcWxuGrZUhja05OthX5otzlV1pxslnqCYDXQRxU=";
+          entrypoint = "Tiel-Coder-35B-A3B-UD-IQ3_S.gguf";
+          include = [ "Tiel-Coder-35B-A3B-UD-IQ3_S.gguf" ];
+        };
+
+        research = {
+          repo = "peculiar-ragdoll/Dirk-Qwen3.8-27B-GGUF";
+          rev = "c4d587fbcd64d0e2c768465706cfa0705d91f2fa";
+          hash = "sha256-/CHhUIMqM2vfVckkSXOMZPZCSy/8/6dXpOSfsgQZ8Ys=";
+          entrypoint = "Dirk-Qwen3.8-27B-UD-IQ3_S.gguf";
+          mmproj = "mmproj-F16.gguf";
+          include = [
+            "Dirk-Qwen3.8-27B-UD-IQ3_S.gguf"
+            "mmproj-F16.gguf"
+          ];
+        };
+      };
+    in
     {
       imports = [
         inputs.disko.nixosModules.disko
@@ -17,8 +49,11 @@
         inputs.self.modules.nixos.dolphin-emu
         inputs.self.modules.nixos.fuc
         inputs.self.modules.nixos.lact
+        inputs.self.modules.nixos.local-llm
+        inputs.self.modules.nixos.model-store
         inputs.self.modules.nixos.networkmanager
         inputs.self.modules.nixos.nix-maintenance
+        inputs.self.modules.nixos.opencode-local
         inputs.self.modules.nixos.paseo
         inputs.self.modules.nixos.rocm
         inputs.self.modules.nixos.ssh-desktop
@@ -129,6 +164,13 @@
           renderUsers = [ "quinno" ];
         };
 
+        modelStore = {
+          enable = true;
+          inherit models;
+        };
+
+        services.localLlm.enable = true;
+
         /*
           The C615 is a UVC 1.0 device: the control values live in the camera,
           not the driver, so they reset on every replug. OBS also rewrites the
@@ -194,6 +236,7 @@
           inputs.self.modules.hjem.desktop-hyprland
 
           inputs.freedpom.modules.hjem.opencode
+          inputs.self.modules.hjem.opencode-local
           inputs.freedpom.modules.hjem.vr
         ];
         specialArgs = {
