@@ -43,6 +43,10 @@
         ];
 
         systemd.services.lactd = {
+          # /var/lib/lact/config.yaml is seeded by tmpfiles from the generated
+          # file; restart the daemon whenever that content changes so profile
+          # rules and hooks apply on switch instead of at the next boot.
+          restartTriggers = [ configFile ];
           serviceConfig = {
             StateDirectory = "lact";
             Environment = [
