@@ -21,25 +21,25 @@
     */
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
-      inputs.nixpkgs-lib.follows = "freedpom/nixpkgs";
+      inputs.nixpkgs-lib.follows = "freedpom/nixpkgs-unstable";
     };
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
-      inputs.nixpkgs.follows = "freedpom/nixpkgs";
+      inputs.nixpkgs.follows = "freedpom/nixpkgs-unstable";
     };
 
     disko = {
       url = "github:nix-community/disko";
-      inputs.nixpkgs.follows = "freedpom/nixpkgs";
+      inputs.nixpkgs.follows = "freedpom/nixpkgs-unstable";
     };
 
     hjem = {
       url = "github:feel-co/hjem";
-      inputs.nixpkgs.follows = "freedpom/nixpkgs";
+      inputs.nixpkgs.follows = "freedpom/nixpkgs-unstable";
     };
     hjem-rum = {
       url = "github:snugnug/hjem-rum";
-      inputs.nixpkgs.follows = "freedpom/nixpkgs";
+      inputs.nixpkgs.follows = "freedpom/nixpkgs-unstable";
       inputs.hjem.follows = "hjem";
     };
 
@@ -55,24 +55,24 @@
     */
     nix-mineral = {
       url = "github:cynicsketch/nix-mineral";
-      inputs.nixpkgs.follows = "freedpom/nixpkgs";
+      inputs.nixpkgs.follows = "freedpom/nixpkgs-unstable";
     };
 
     paseo = {
       url = "github:getpaseo/paseo";
-      inputs.nixpkgs.follows = "freedpom/nixpkgs";
+      inputs.nixpkgs.follows = "freedpom/nixpkgs-unstable";
     };
 
     firefox-addons = {
       url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
-      inputs.nixpkgs.follows = "freedpom/nixpkgs";
+      inputs.nixpkgs.follows = "freedpom/nixpkgs-unstable";
     };
 
     /*
-      platform-reorg is the 26.11 branch. It carries the VR, ROCm, and LACT
-      modules this host consumes.
+      The unstable branch carries the latest VR, ROCm, and LACT modules.
+      The host's package set follows freedpom's nixpkgs-unstable input.
     */
-    freedpom.url = "git+https://codeberg.org/FREEDPOM/flake.git?ref=platform-reorg";
+    freedpom.url = "git+https://codeberg.org/FREEDPOM/flake.git?ref=unstable";
 
     packages = {
       url = "path:./_packages";
@@ -89,7 +89,7 @@
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       imports =
         (import (inputs.freedpom.inputs.lib + "/import-tree.nix") {
-          lib = inputs.freedpom.inputs.nixpkgs.lib;
+          lib = inputs.freedpom.inputs.nixpkgs-unstable.lib;
         })
           ./.;
     };
