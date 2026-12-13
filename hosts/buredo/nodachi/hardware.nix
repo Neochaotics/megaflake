@@ -11,13 +11,17 @@
       freedpom.hardware.displays = {
         "DP-2" = {
           includeKernelParams = true;
+          # Committed EDID; regenerate with `edid-dump hosts/buredo/nodachi/edid`.
+          edid = ./edid/DP-2.bin;
+          forceOn = true;
           resolution = {
             width = 2560;
             height = 1440;
           };
           framerate = 180;
           vrr = 3;
-          colorProfile = "auto";
+          # sRGB for SDR desktop; cm_auto_hdr still switches to HDR fullscreen.
+          colorProfile = "srgb";
           colorDepth = 10;
           sdrBrightness = 1.2;
           sdrSaturation = 0.98;
@@ -29,6 +33,7 @@
           ];
         };
         "HDMI-A-1" = {
+          edid = ./edid/HDMI-A-1.bin;
           resolution = {
             width = 1920;
             height = 1080;
@@ -36,6 +41,7 @@
           framerate = 75;
           position = "auto-center-right";
           transform = 3;
+          colorProfile = "srgb";
           workspaces = [
             "5"
             "6"
@@ -96,6 +102,15 @@
         # Razer Basilisk Ultimate Mouse (1532:0086)
         SUBSYSTEM=="usb", ATTR{idVendor}=="1532", ATTR{idProduct}=="0086", ATTR{power/control}="on", ATTR{power/autosuspend}="-1"
       '';
+
+      /*
+        Chromium's WebHID opens the launcher's raw-HID interface as the login
+        user. The rules grant the Keychron (3434:12b0) hidraw nodes to the
+        active seat.
+      */
+      services.udev.packages = [ pkgs.keychron-udev-rules ];
+
+      services.ddccontrol.enable = true;
 
       hardware = {
         cpu.amd.sev.enable = true;

@@ -10,6 +10,7 @@
         ignoreShellProgramCheck = true;
         hashedPassword = "$6$7RtObJM7MF7ADdlg$U7c5dOnR56Iigh2MafbA4VLY0IBbSS4dkOU6AmpMDFyr.XSLuSxL2HJWiYoml.WprP23p9JGqnKXPbwQxgrJD/";
         extraGroups = [
+          "dialout"
           "gamemode"
           "wheel"
         ];
