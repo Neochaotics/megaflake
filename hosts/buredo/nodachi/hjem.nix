@@ -773,6 +773,9 @@
             ", XF86AudioPrev, exec, playerctl previous"
             ", XF86AudioMicMute, exec, wpctl set-source-mute @DEFAULT_SOURCE@ toggle"
 
+            ", XF86MonBrightnessUp, exec, monitor-brightness up 10"
+            ", XF86MonBrightnessDown, exec, monitor-brightness down 10"
+
             "SUPER, PRINT, exec, hyprshot -m window"
             ", PRINT, exec, hyprshot -m output"
             "SUPER SHIFT, PRINT, exec, hyprshot -m region"
@@ -1061,11 +1064,18 @@
         mimeApps.enable = true;
       };
 
-      fonts.fontconfig.enable = true;
+      fonts.fontconfig = {
+        enable = true;
+        antialiasing = true;
+        hinting = "slight";
+        # The HDMI panel is rotated 90 degrees; RGB subpixels would fringe.
+        subpixelRendering = "none";
+      };
 
       packages = with pkgs; [
         inputs.freedpom.packages.${pkgs.stdenv.hostPlatform.system}.sone-patched
         stremio-linux-shell
+        warzone2100
         bleachbit
         gh
         nil
