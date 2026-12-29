@@ -3,7 +3,6 @@
   configurations.nixos.nodachi.module =
     {
       lib,
-      pkgs,
       ...
     }:
     let
@@ -57,6 +56,8 @@
         inputs.self.modules.nixos.paseo
         inputs.self.modules.nixos.rocm
         inputs.self.modules.nixos.ssh-agent-session
+        inputs.self.modules.nixos.workstation-desktop
+        inputs.self.modules.nixos.workstation-network
         inputs.self.modules.nixos.desktop-network-tuning
         inputs.freedpom.modules.nixos.tcp-tuning
         inputs.self.modules.nixos.uutils
@@ -78,75 +79,7 @@
         inputs.freedpom.modules.nixos.zram
       ];
 
-      networking = {
-        nameservers = [ "10.0.1.1" ];
-        nat.externalInterface = "enp13s0";
-      };
-
-      services = {
-        sshAgentSession.enable = true;
-        resolved.enable = true;
-        # The router's static tenant answers are unsigned; nodachi trusts the
-        # router for DNS and does not validate DNSSEC itself.
-        resolved.settings.Resolve.DNSSEC = "no";
-        netbird = {
-          enable = true;
-          ui.enable = true;
-        };
-        pipewire.socketActivation = false;
-        # Sunshine game-stream host for the TV's Moonlight client. Keep its
-        # first-run config in the user's XDG config so pairing and app edits
-        # can be managed through the Sunshine web UI; open the standard
-        # GameStream ports here and capSysAdmin for DRM/KMS capture.
-        sunshine = {
-          enable = true;
-          openFirewall = true;
-          capSysAdmin = true;
-        };
-        uwsm-session = {
-          enable = true;
-          user = "quinno";
-          compositor = "hyprland-uwsm.desktop";
-        };
-      };
-
-      systemd = {
-        user.services.wireplumber.wantedBy = [ "default.target" ];
-        services.NetworkManager-wait-online.enable = false;
-      };
-
-      programs = {
-        gamemode.settings = {
-          general = {
-            renice = 10;
-            softrealtime = "auto";
-          };
-          custom = {
-            start = "hyprctl notify 5 3000 0 'GameMode started'";
-            end = "hyprctl notify 6 3000 0 'GameMode ended'";
-          };
-        };
-
-        gamescope = {
-          enableWsi = true;
-          # Steam's bwrap sandbox cannot inherit the setcap wrapper.
-          capSysNice = lib.mkForce false;
-        };
-
-        hyprland.withUWSM = true;
-
-        obs-studio = {
-          enable = true;
-          enableVirtualCamera = true;
-          plugins = with pkgs.obs-studio-plugins; [
-            droidcam-obs
-            obs-backgroundremoval
-          ];
-        };
-
-        ssh.knownHosts."codeberg.org".publicKey =
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIVIC02vnjFyL+I4RHfvIGNtOgJMe769VTF1VR4EB3ZB";
-      };
+      services.sshAgentSession.enable = true;
 
       nix-mineral.preset = [ "compatibility" ];
       /*
