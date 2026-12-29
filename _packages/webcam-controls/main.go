@@ -68,26 +68,29 @@ func main() {
 }
 
 func reconcile(ctx context.Context, cfg config, logger *slog.Logger) {
-	node, present, err := findDevice(cfg)
-	if err != nil {
-		logger.Error("webcam lookup failed", "device", cfg.DeviceName, "error", err.Error())
-		return
-	}
-	if !present {
-		logger.Debug("webcam not present", "device", cfg.DeviceName)
-		return
-	}
-	if len(cfg.Controls) == 0 {
-		return
-	}
-	args := []string{"-d", node, "--set-ctrl=" + strings.Join(cfg.Controls, ",")}
-	var output []byte
-	for attempt := 0; attempt < 5; attempt++ {
-		cmd := exec.CommandContext(ctx, v4l2ctlBin, args...)
-		output, err = cmd.CombinedOutput()
-		if err == nil {
-			logger.Info("webcam controls applied", "device", cfg.DeviceName, "node", node, "controls", len(cfg.Controls))
+	var lastErr error
+	var lastOutput string
+	node := ""
+	for attempt := 0; attempt < 10; attempt++ {
+		var present bool
+		var err error
+		node, present, err = findDevice(cfg)
+		if err == nil && !present {
+			logger.Debug("webcam not present", "device", cfg.DeviceName)
 			return
+		}
+		if err != nil {
+			lastErr = err
+		} else if len(cfg.Controls) == 0 {
+			return
+		} else {
+			output, runErr := exec.CommandContext(ctx, v4l2ctlBin, "-d", node, "--set-ctrl="+strings.Join(cfg.Controls, ",")).CombinedOutput()
+			if runErr == nil {
+				logger.Info("webcam controls applied", "device", cfg.DeviceName, "node", node, "controls", len(cfg.Controls))
+				return
+			}
+			lastErr = runErr
+			lastOutput = strings.TrimSpace(string(output))
 		}
 		select {
 		case <-ctx.Done():
@@ -95,11 +98,15 @@ func reconcile(ctx context.Context, cfg config, logger *slog.Logger) {
 		case <-time.After(time.Second):
 		}
 	}
+	errorText := "device did not become ready"
+	if lastErr != nil {
+		errorText = lastErr.Error()
+	}
 	logger.Error("webcam controls failed",
 		"device", cfg.DeviceName,
 		"node", node,
-		"error", err.Error(),
-		"output", strings.TrimSpace(string(output)),
+		"error", errorText,
+		"output", lastOutput,
 	)
 }
 
@@ -134,7 +141,11 @@ func matchesID(dir, attr, want string) bool {
 	if want == "" {
 		return true
 	}
-	value, err := os.ReadFile(filepath.Join(dir, "device", "..", attr))
+	device, err := filepath.EvalSymlinks(filepath.Join(dir, "device"))
+	if err != nil {
+		return false
+	}
+	value, err := os.ReadFile(filepath.Join(filepath.Dir(device), attr))
 	if err != nil {
 		return false
 	}
