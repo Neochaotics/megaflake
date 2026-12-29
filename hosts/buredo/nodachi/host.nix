@@ -56,6 +56,7 @@
         inputs.self.modules.nixos.opencode-local
         inputs.self.modules.nixos.paseo
         inputs.self.modules.nixos.rocm
+        inputs.self.modules.nixos.ssh-agent-session
         inputs.self.modules.nixos.desktop-network-tuning
         inputs.freedpom.modules.nixos.tcp-tuning
         inputs.self.modules.nixos.uutils
@@ -83,6 +84,7 @@
       };
 
       services = {
+        sshAgentSession.enable = true;
         resolved.enable = true;
         # The router's static tenant answers are unsigned; nodachi trusts the
         # router for DNS and does not validate DNSSEC itself.

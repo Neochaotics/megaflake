@@ -4,6 +4,7 @@
     {
       users.users.quinno = {
         isNormalUser = true;
+        uid = 1000;
         description = "Quinn";
         home = "/home/quinno";
         shell = pkgs.zsh;
