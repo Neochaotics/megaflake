@@ -27,13 +27,15 @@
         };
         netbird = {
           enable = false;
-          ui.enable = false;
+          # Temporary: keep the per-client UI until the agenix setup keys are
+          # provisioned and both clients are enrolled.
+          ui.enable = true;
           clients = {
             buredo = {
               interface = "wt0";
               port = 51820;
               login = {
-                enable = true;
+                enable = false;
                 setupKeyFile = "/run/agenix/netbird-buredo-setup-key";
               };
             };
@@ -41,7 +43,7 @@
               interface = "wt1";
               port = 51821;
               login = {
-                enable = true;
+                enable = false;
                 setupKeyFile = "/run/agenix/netbird-bigmonkey-setup-key";
               };
             };

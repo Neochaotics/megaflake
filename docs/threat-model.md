@@ -21,6 +21,9 @@ connection is authenticated; the local user session is not treated as root.
 - The Wi-Fi radio starts off. `radio-mode` gives only the `radio` group a
   socket to switch between off, station, and VR AP modes; only one owner can
   run at a time.
+- The NetBird per-client UI remains enabled as a temporary exception until
+  the agenix setup keys are provisioned. Automatic login units stay disabled
+  until then.
 - Nix-mineral provides the base hardening preset; workstation deviations are
   explicit in `system/hardening/workstation.nix`.
 

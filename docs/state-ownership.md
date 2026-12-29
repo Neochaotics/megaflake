@@ -44,6 +44,8 @@ These need backup and restore procedures, not Nix declarations.
 ## Known temporary exceptions
 
 - Paseo data and its relay stay local while Paseo is on the backburner.
+- NetBird enrollment is temporarily UI-driven until the two agenix setup keys
+  are provisioned; the automatic login units are disabled until then.
 - iwd wireless profiles live in `/var/lib/iwd`; wireless credentials are not
   declared in Nix until they move to agenix.
 - The router remains the DNS resolver and owns DoH and DNSSEC split trust.
