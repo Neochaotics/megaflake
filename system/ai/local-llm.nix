@@ -180,6 +180,18 @@
             RestartSteps = 5;
             RestartMaxDelaySec = "120s";
             TimeoutStopSec = "30s";
+            ProtectKernelTunables = true;
+            ProtectKernelModules = true;
+            ProtectKernelLogs = true;
+            ProtectControlGroups = true;
+            ProtectClock = true;
+            ProtectHostname = true;
+            NoNewPrivileges = true;
+            LockPersonality = true;
+            RestrictRealtime = true;
+            SystemCallArchitectures = "native";
+            CapabilityBoundingSet = [ ];
+            AmbientCapabilities = [ ];
 
             DynamicUser = lib.mkForce false;
             PrivateUsers = lib.mkForce false;

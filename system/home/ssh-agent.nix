@@ -107,6 +107,12 @@
             RestartSteps = 5;
             RestartMaxDelaySec = "120s";
             TimeoutStopSec = "5s";
+            UMask = "0077";
+            ProtectSystem = "strict";
+            ProtectHome = "read-only";
+            PrivateTmp = true;
+            NoNewPrivileges = true;
+            RestrictAddressFamilies = [ "AF_UNIX" ];
           };
         };
       };

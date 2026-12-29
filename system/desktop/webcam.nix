@@ -76,8 +76,17 @@
             TimeoutStopSec = "10s";
             ProtectSystem = "strict";
             ProtectHome = true;
+            ProtectKernelTunables = true;
+            ProtectKernelModules = true;
+            ProtectKernelLogs = true;
+            ProtectControlGroups = true;
+            ProtectClock = true;
+            ProtectHostname = true;
             PrivateTmp = true;
             NoNewPrivileges = true;
+            LockPersonality = true;
+            RestrictRealtime = true;
+            SystemCallArchitectures = "native";
             RestrictAddressFamilies = [
               "AF_NETLINK"
               "AF_UNIX"

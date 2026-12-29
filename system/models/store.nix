@@ -144,10 +144,18 @@
             User = "modelstore";
             UMask = "0022";
             ProtectSystem = "strict";
+            ProtectHome = true;
+            ProtectKernelTunables = true;
+            ProtectKernelModules = true;
+            ProtectKernelLogs = true;
+            ProtectClock = true;
+            ProtectHostname = true;
             ReadWritePaths = [ cfg.root ];
             PrivateTmp = true;
-            ProtectHome = true;
             NoNewPrivileges = true;
+            LockPersonality = true;
+            RestrictRealtime = true;
+            SystemCallArchitectures = "native";
             RestrictAddressFamilies = [
               "AF_INET"
               "AF_INET6"
