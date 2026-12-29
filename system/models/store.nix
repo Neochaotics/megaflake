@@ -9,8 +9,7 @@
     }:
     let
       cfg = config.freedpom.modelStore;
-
-      nix = lib.getExe config.nix.package;
+      reconciler = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.model-store-reconcile;
 
       /*
         The Go downloader is built by the lib and used only as the FOD
@@ -76,47 +75,16 @@
               ;
           }).expression;
 
-      fetchLines = lib.concatMapStrings (
-        name:
-        let
-          model = cfg.models.${name};
-        in
-        ''
-          install -d ${lib.escapeShellArg "${cfg.root}/current"}
-          ${nix} build --store ${lib.escapeShellArg storeUri} \
-            --option substituters "" \
-            --option use-cgroups false \
-            --option auto-allocate-uids false \
-            --option sandbox false \
-            --expr "$(< ${mkExpr name model})" \
-            --out-link ${lib.escapeShellArg "${cfg.root}/current/${name}"}
-        ''
-      ) (lib.attrNames cfg.models);
-
-      modelCases = lib.concatMapStrings (name: ''
-        ${lib.escapeShellArg name})
-          # Declared model: drop the legacy per-file directory layout; keep
-          # an existing tree symlink (nix build replaces it atomically).
-          [ -L "$link" ] || rm -rf "$link"
-          ;;
-      '') (lib.attrNames cfg.models);
-
-      script = ''
-                set -euo pipefail
-
-                # Drop links for models that are no longer declared; the only gc below
-                # reclaims their trees.
-                for link in ${lib.escapeShellArg cfg.root}/current/*; do
-                  [ -e "$link" ] || [ -L "$link" ] || continue
-                  case "$(basename "$link")" in
-        ${modelCases}          *) rm -rf "$link" ;;
-                  esac
-                done
-
-                ${fetchLines}
-                # Revisions are pinned, so GC only ever has work after a rev change.
-                ${nix} store gc --store ${lib.escapeShellArg storeUri}
-      '';
+      manifestFile = pkgs.writeText "model-store-manifest.json" (
+        builtins.toJSON {
+          root = cfg.root;
+          inherit storeUri;
+          nix = lib.getExe config.nix.package;
+          models = lib.mapAttrs (name: model: {
+            expressionFile = "${mkExpr name model}";
+          }) cfg.models;
+        }
+      );
     in
     {
       options.freedpom.modelStore = {
@@ -161,24 +129,18 @@
         ];
 
         systemd.services.model-store-fetch = {
-          description = "Fetch pinned model trees into the private model store";
+          description = "Reconcile pinned model trees into the private model store";
           wantedBy = [ "multi-user.target" ];
           wants = [ "network-online.target" ];
           after = [ "network-online.target" ];
+          startLimitIntervalSec = 300;
+          startLimitBurst = 10;
+          restartTriggers = [ manifestFile ];
           unitConfig.RequiresMountsFor = [ cfg.root ];
-          path = with pkgs; [
-            coreutils
-            bzip2
-            gzip
-            xz
-          ];
-          environment = {
-            HOME = cfg.root;
-          };
-          inherit script;
+          environment.HOME = cfg.root;
           serviceConfig = {
-            # Not oneshot: boot and switch must not block on a first pull.
             Type = "exec";
+            ExecStart = "${reconciler}/bin/model-store-reconcile --config ${manifestFile}";
             User = "modelstore";
             UMask = "0022";
             ProtectSystem = "strict";
@@ -192,7 +154,10 @@
               "AF_UNIX"
             ];
             Restart = "on-failure";
-            RestartSec = "30min";
+            RestartSec = "2s";
+            RestartSteps = 5;
+            RestartMaxDelaySec = "120s";
+            TimeoutStopSec = "30s";
             # Nix's cgroup support needs the subtree delegated; the build also
             # passes --option use-cgroups false as a fallback.
             Delegate = "yes";
