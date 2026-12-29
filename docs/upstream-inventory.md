@@ -55,7 +55,10 @@ Move these only after they meet the local cleanup rules.
 
 - `system/network/networkmanager.nix`: workstation networking choice; not ported.
 - `hosts/buredo/nodachi/gpu.nix`: hardware tuning and profile data.
-- `hosts/buredo/nodachi/hardware.nix`, `disks.nix`, `hjem.nix`: host data until split.
+- `hosts/buredo/nodachi/hardware.nix`, `disks.nix`: host hardware data.
+- `hosts/buredo/nodachi/hjem.nix`: remaining desktop session, XDG, and
+  wallpaper config; `hjem-user.nix`, `hjem-rum.nix`, and `hjem-waybar.nix`
+  are already split out.
 - `system/network/tcp-tuning.nix`: local sysctl overlay.
 - `system/desktop/uwsm-session.nix`: local copy differs from upstream; reconcile after local cleanup.
 - `system/boot/loader.nix`, `quiet.nix`: bootloader choice stays until the reimage.
