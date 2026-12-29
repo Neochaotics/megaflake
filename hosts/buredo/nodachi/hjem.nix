@@ -57,43 +57,48 @@
         Static wallpaper: warm-black base, faint amber grid, phosphor horizon
         and vignette. Crop-safe for the rotated 1080x1920 panel.
       */
-      wallpaper =
-        pkgs.runCommand "nodachi-wallpaper.png"
-          {
-            nativeBuildInputs = [ pkgs.librsvg ];
-          }
-          ''
-            cat > wallpaper.svg <<'SVG'
-            <svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
-              <defs>
-                <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#0b0906"/>
-                  <stop offset="0.55" stop-color="#0f0c08"/>
-                  <stop offset="1" stop-color="#15100a"/>
-                </linearGradient>
-                <radialGradient id="glow" cx="0.5" cy="0.82" r="0.55">
-                  <stop offset="0" stop-color="#d79921" stop-opacity="0.18"/>
-                  <stop offset="0.45" stop-color="#a06a12" stop-opacity="0.07"/>
-                  <stop offset="1" stop-color="#0f0c08" stop-opacity="0"/>
-                </radialGradient>
-                <radialGradient id="vig" cx="0.5" cy="0.5" r="0.75">
-                  <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
-                  <stop offset="1" stop-color="#000000" stop-opacity="0.7"/>
-                </radialGradient>
-                <pattern id="grid" width="96" height="96" patternUnits="userSpaceOnUse">
-                  <path d="M 96 0 H 0 V 96" fill="none" stroke="#fabd2f" stroke-opacity="0.05" stroke-width="1.5"/>
-                </pattern>
-              </defs>
-              <rect width="3840" height="2160" fill="url(#base)"/>
-              <rect width="3840" height="2160" fill="url(#grid)"/>
-              <rect width="3840" height="2160" fill="url(#glow)"/>
-              <rect y="1768" width="3840" height="2" fill="#fabd2f" opacity="0.30"/>
-              <rect y="1770" width="3840" height="8" fill="#fabd2f" opacity="0.06"/>
-              <rect width="3840" height="2160" fill="url(#vig)"/>
-            </svg>
-            SVG
-            rsvg-convert --format=png --width=3840 --height=2160 --output=$out wallpaper.svg
-          '';
+      wallpaperSvg = pkgs.writeText "nodachi-wallpaper.svg" ''
+        <svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+          <defs>
+            <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0b0906"/>
+              <stop offset="0.55" stop-color="#0f0c08"/>
+              <stop offset="1" stop-color="#15100a"/>
+            </linearGradient>
+            <radialGradient id="glow" cx="0.5" cy="0.82" r="0.55">
+              <stop offset="0" stop-color="#d79921" stop-opacity="0.18"/>
+              <stop offset="0.45" stop-color="#a06a12" stop-opacity="0.07"/>
+              <stop offset="1" stop-color="#0f0c08" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="vig" cx="0.5" cy="0.5" r="0.75">
+              <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+              <stop offset="1" stop-color="#000000" stop-opacity="0.7"/>
+            </radialGradient>
+            <pattern id="grid" width="96" height="96" patternUnits="userSpaceOnUse">
+              <path d="M 96 0 H 0 V 96" fill="none" stroke="#fabd2f" stroke-opacity="0.05" stroke-width="1.5"/>
+            </pattern>
+          </defs>
+          <rect width="3840" height="2160" fill="url(#base)"/>
+          <rect width="3840" height="2160" fill="url(#grid)"/>
+          <rect width="3840" height="2160" fill="url(#glow)"/>
+          <rect y="1768" width="3840" height="2" fill="#fabd2f" opacity="0.30"/>
+          <rect y="1770" width="3840" height="8" fill="#fabd2f" opacity="0.06"/>
+          <rect width="3840" height="2160" fill="url(#vig)"/>
+        </svg>
+      '';
+      wallpaper = derivation {
+        name = "nodachi-wallpaper.png";
+        system = pkgs.stdenv.hostPlatform.system;
+        builder = "${inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.svg-render}/bin/svg-render";
+        args = [
+          "--input"
+          "${wallpaperSvg}"
+          "--width"
+          "3840"
+          "--height"
+          "2160"
+        ];
+      };
     in
     {
       system.session = {
