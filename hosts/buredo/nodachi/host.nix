@@ -50,7 +50,6 @@
         inputs.self.modules.nixos.lact
         inputs.self.modules.nixos.local-llm
         inputs.self.modules.nixos.model-store
-        inputs.self.modules.nixos.networkmanager
         inputs.self.modules.nixos.nix-maintenance
         inputs.self.modules.nixos.opencode-local
         inputs.self.modules.nixos.paseo
@@ -70,6 +69,7 @@
         inputs.freedpom.modules.nixos.locale
         inputs.freedpom.modules.nixos.nix-daemon
         inputs.freedpom.modules.nixos.nix-mineral
+        inputs.freedpom.modules.nixos.networkd
         inputs.freedpom.modules.nixos.ntpd
         inputs.freedpom.modules.nixos.performance
         inputs.freedpom.modules.nixos.pipewire

@@ -379,6 +379,7 @@
             "SUPER ALT, B, exec, uwsm app -- chromium"
             "SUPER, Return, exec, uwsm app -- foot"
             "SUPER, V, exec, uwsm app -- pavucontrol"
+            "SUPER, I, exec, ${lib.getExe pkgs.iwmenu} -l fuzzel"
 
             "SUPER CTRL ALT, P, exec, systemctl poweroff"
             "SUPER CTRL ALT, R, exec, systemctl reboot"

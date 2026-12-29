@@ -1,23 +1,31 @@
 {
   flake.modules.nixos.workstation-network =
-    _:
+    { pkgs, ... }:
     {
       networking = {
         nameservers = [ "10.0.1.1" ];
         nat.externalInterface = "enp13s0";
+        wireless.iwd.enable = true;
+        firewall.extraCommands = ''
+          ${pkgs.iptables}/bin/iptables -I FORWARD 1 -i wt0 -o wt0 -j DROP
+        '';
       };
+
+      environment.systemPackages = [ pkgs.iwmenu ];
 
       services = {
         resolved.enable = true;
-        # The router's static tenant answers are unsigned. Keep validation off
-        # until the private zone is declared with an explicit trust policy.
-        resolved.settings.Resolve.DNSSEC = "no";
+        resolved.settings.Resolve = {
+          # Public validation stays in the router's Unbound. Allow signed
+          # public responses to be checked locally while the router's
+          # explicitly insecure `lan` and `mesh` zones can still resolve.
+          DNSSEC = "allow-downgrade";
+          FallbackDNS = [ ];
+        };
         netbird = {
           enable = true;
-          ui.enable = true;
+          ui.enable = false;
         };
       };
-
-      systemd.services.NetworkManager-wait-online.enable = false;
     };
 }
