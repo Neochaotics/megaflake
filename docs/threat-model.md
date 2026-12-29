@@ -18,6 +18,9 @@ connection is authenticated; the local user session is not treated as root.
 - NetBird runs as two separate clients: buredo on `wt0` and bigmonkey on
   `wt1`. Forwarding between the two interfaces is dropped so the workstation
   cannot bridge the meshes.
+- The Wi-Fi radio starts off. `radio-mode` gives only the `radio` group a
+  socket to switch between off, station, and VR AP modes; only one owner can
+  run at a time.
 - Nix-mineral provides the base hardening preset; workstation deviations are
   explicit in `system/hardening/workstation.nix`.
 

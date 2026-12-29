@@ -42,6 +42,7 @@ Move these only after they meet the local cleanup rules.
 | `_packages/svg-render` | Compiled SVG wallpaper renderer. |
 | `_packages/webcam-controls` | Go webcam reconciler. |
 | `_packages/model-store-reconcile` | Go private model-store reconciler. |
+| `_packages/radio-mode` | Go Wi-Fi mode controller for station, VR AP, and off. |
 | `system/models/store.nix` | Reconciler wiring; module still needs tests and cleanup. |
 | `system/ai/local-llm.nix` | Needs configuration review and tests. |
 | `system/ai/opencode-local.nix` | Depends on the model store and local endpoint access policy. |
