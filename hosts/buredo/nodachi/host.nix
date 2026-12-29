@@ -136,14 +136,15 @@
           ];
         };
 
-        services.paseo = {
-          enable = true;
-          user = "quinno";
-          dataDir = "/home/quinno/.paseo";
-          listenAddress = "127.0.0.1";
-          port = 6767;
-          relay = true;
-        };
+      };
+
+      workstation.paseo = {
+        enable = true;
+        user = "quinno";
+        dataDir = "/home/quinno/.paseo";
+        listenAddress = "127.0.0.1";
+        port = 6767;
+        relay = true;
       };
 
       hjem = {

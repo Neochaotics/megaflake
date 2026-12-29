@@ -7,12 +7,12 @@
       ...
     }:
     let
-      cfg = config.freedpom.services.paseo;
+      cfg = config.workstation.paseo;
     in
     {
       imports = [ inputs.paseo.nixosModules.paseo ];
 
-      options.freedpom.services.paseo = {
+      options.workstation.paseo = {
         enable = lib.mkEnableOption "the Paseo agent daemon";
 
         user = lib.mkOption {
