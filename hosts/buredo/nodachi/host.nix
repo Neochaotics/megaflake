@@ -92,6 +92,15 @@
           ui.enable = true;
         };
         pipewire.socketActivation = false;
+        # Sunshine game-stream host for the TV's Moonlight client. Keep its
+        # first-run config in the user's XDG config so pairing and app edits
+        # can be managed through the Sunshine web UI; open the standard
+        # GameStream ports here and capSysAdmin for DRM/KMS capture.
+        sunshine = {
+          enable = true;
+          openFirewall = true;
+          capSysAdmin = true;
+        };
         uwsm-session = {
           enable = true;
           user = "quinno";

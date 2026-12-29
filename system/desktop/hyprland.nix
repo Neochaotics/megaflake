@@ -271,6 +271,7 @@
         "immediate"
         "no_blur"
         "no_anim"
+        "no_dim"
       ];
 
       vec2RuleEffects = [

@@ -3,7 +3,7 @@
     { pkgs, ... }:
     {
       freedpom.hardware.lact = {
-        enable = true;
+        enable = false;
         configText = ''
           daemon:
             log_level: warn

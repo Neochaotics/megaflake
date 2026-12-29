@@ -10,6 +10,91 @@
       inputs,
       ...
     }:
+    let
+      /*
+        Opt-in CRT post-process. Static (no time uniform), so damage tracking
+        stays on; toggled at runtime with SUPER+CTRL+C.
+
+        Deliberately geometry-free: no barrel warp, bezel or neighbour taps.
+        Those displaced the cursor from the real pointer position and smeared
+        the screen edges.
+      */
+      crtShader = pkgs.writeText "crt.frag" ''
+        #version 300 es
+        precision mediump float;
+
+        in vec2 v_texcoord;
+        layout(location = 0) out vec4 fragColor;
+        uniform sampler2D tex;
+
+        const float SCANLINE = 0.12;
+        const float MASK     = 0.04;
+        const float VIGNETTE = 0.18;
+
+        void main() {
+            vec4 col = texture(tex, v_texcoord);
+
+            col.rgb *= 1.0 - SCANLINE * (0.5 + 0.5 * cos(gl_FragCoord.y * 3.14159265));
+
+            float ph = mod(gl_FragCoord.x, 3.0);
+            if (ph < 1.0)
+                col.r *= 1.0 - MASK;
+            else if (ph < 2.0)
+                col.g *= 1.0 - MASK;
+            else
+                col.b *= 1.0 - MASK;
+
+            vec2 q = v_texcoord * (1.0 - v_texcoord.yx);
+            col.rgb *= mix(1.0, clamp(q.x * q.y * 18.0, 0.0, 1.0), VIGNETTE);
+
+            col.rgb *= vec3(1.03, 1.0, 0.96);
+
+            fragColor = col;
+        }
+      '';
+
+      /*
+        Static wallpaper: warm-black base, faint amber grid, phosphor horizon
+        and vignette. Crop-safe for the rotated 1080x1920 panel.
+      */
+      wallpaper =
+        pkgs.runCommand "nodachi-wallpaper.png"
+          {
+            nativeBuildInputs = [ pkgs.librsvg ];
+          }
+          ''
+            cat > wallpaper.svg <<'SVG'
+            <svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+              <defs>
+                <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#0b0906"/>
+                  <stop offset="0.55" stop-color="#0f0c08"/>
+                  <stop offset="1" stop-color="#15100a"/>
+                </linearGradient>
+                <radialGradient id="glow" cx="0.5" cy="0.82" r="0.55">
+                  <stop offset="0" stop-color="#d79921" stop-opacity="0.18"/>
+                  <stop offset="0.45" stop-color="#a06a12" stop-opacity="0.07"/>
+                  <stop offset="1" stop-color="#0f0c08" stop-opacity="0"/>
+                </radialGradient>
+                <radialGradient id="vig" cx="0.5" cy="0.5" r="0.75">
+                  <stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
+                  <stop offset="1" stop-color="#000000" stop-opacity="0.7"/>
+                </radialGradient>
+                <pattern id="grid" width="96" height="96" patternUnits="userSpaceOnUse">
+                  <path d="M 96 0 H 0 V 96" fill="none" stroke="#fabd2f" stroke-opacity="0.05" stroke-width="1.5"/>
+                </pattern>
+              </defs>
+              <rect width="3840" height="2160" fill="url(#base)"/>
+              <rect width="3840" height="2160" fill="url(#grid)"/>
+              <rect width="3840" height="2160" fill="url(#glow)"/>
+              <rect y="1768" width="3840" height="2" fill="#fabd2f" opacity="0.30"/>
+              <rect y="1770" width="3840" height="8" fill="#fabd2f" opacity="0.06"/>
+              <rect width="3840" height="2160" fill="url(#vig)"/>
+            </svg>
+            SVG
+            rsvg-convert --format=png --width=3840 --height=2160 --output=$out wallpaper.svg
+          '';
+    in
     {
       system.session = {
         enable = true;
@@ -323,8 +408,35 @@
           foot = {
             enable = true;
             settings = {
-              main.font = "OverpassM Nerd Font Mono:size=18";
+              main = {
+                font = "Terminess Nerd Font Mono:size=18";
+                pad = "10x10";
+                initial-color-theme = "dark";
+              };
               cursor.blink = true;
+              "colors-dark" = {
+                background = "1d2021";
+                foreground = "ebdbb2";
+                regular0 = "a89984";
+                regular1 = "fb4934";
+                regular2 = "b8bb26";
+                regular3 = "fabd2f";
+                regular4 = "83a598";
+                regular5 = "d3869b";
+                regular6 = "8ec07c";
+                regular7 = "d5c4a1";
+                bright0 = "a89984";
+                bright1 = "fb4934";
+                bright2 = "b8bb26";
+                bright3 = "fabd2f";
+                bright4 = "83a598";
+                bright5 = "d3869b";
+                bright6 = "8ec07c";
+                bright7 = "ebdbb2";
+                "selection-foreground" = "1d2021";
+                "selection-background" = "fabd2f";
+                cursor = "1d2021 fabd2f";
+              };
             };
           };
 
@@ -332,6 +444,7 @@
             enable = true;
             settings.main = {
               dpi-aware = "no";
+              font = "Terminess Nerd Font Mono:size=14";
               prompt = "'  '";
               placeholder = "...";
               fields = "filename,keywords,generic,name";
@@ -345,8 +458,23 @@
               inner-pad = 3;
               launch-prefix = "uwsm app --";
             };
-            settings.border.width = 2;
-            settings.border.radius = 6;
+            settings.border = {
+              width = 2;
+              radius = 0;
+            };
+            settings.colors = {
+              background = "1d2021ff";
+              text = "ebdbb2ff";
+              prompt = "fabd2fff";
+              placeholder = "a89984ff";
+              input = "ebdbb2ff";
+              match = "fabd2fff";
+              selection = "fabd2fff";
+              "selection-text" = "1d2021ff";
+              "selection-match" = "1d2021ff";
+              counter = "a89984ff";
+              border = "fabd2fff";
+            };
           };
 
           git = {
@@ -437,6 +565,19 @@
                 hide_cursor = true;
                 ignore_empty_input = true;
               };
+              "input-field" = {
+                font_family = "Terminess Nerd Font Mono";
+                size = 22;
+                outline_thickness = 2;
+                outer_color = "rgba(fabd2fff)";
+                inner_color = "rgba(1d2021ff)";
+                font_color = "rgba(ebdbb2ff)";
+                check_color = "rgba(b8bb26ff)";
+                fail_color = "rgba(fb4934ff)";
+                capslock_color = "rgba(d79921ff)";
+                numlock_color = "rgba(d79921ff)";
+                bothlock_color = "rgba(d79921ff)";
+              };
             };
           };
 
@@ -470,10 +611,22 @@
 
         settings = {
           general = {
-            border_size = 4;
-            gaps_in = 5;
-            gaps_out = 12;
+            border_size = 3;
+            gaps_in = 4;
+            gaps_out = 8;
             gaps_workspaces = 0;
+            col = {
+              active_border = {
+                colors = [
+                  "rgba(fabd2fff)"
+                  "rgba(d79921ff)"
+                ];
+                angle = 45;
+              };
+              inactive_border = "rgba(7c6f64ff)";
+              nogroup_border = "rgba(7c6f64ff)";
+              nogroup_border_active = "rgba(d79921ff)";
+            };
             layout = "dwindle";
             no_focus_fallback = false;
             resize_on_border = true;
@@ -501,7 +654,7 @@
             groupbar = {
               enabled = true;
               font_size = 12;
-              gradients = true;
+              gradients = false;
               height = 16;
               indicator_height = 4;
               stacked = false;
@@ -518,38 +671,28 @@
             rounding = 0;
             rounding_power = 2.0;
             active_opacity = 1.0;
-            inactive_opacity = 0.95;
+            inactive_opacity = 1.0;
             fullscreen_opacity = 1.0;
             dim_inactive = true;
             dim_strength = 0.08;
             dim_special = 0.0;
-            dim_around = 0.3;
+            dim_modal = false;
+            dim_around = 0.0;
             border_part_of_window = false;
 
             blur = {
-              enabled = true;
-              size = 4;
-              passes = 2;
-              ignore_opacity = false;
-              new_optimizations = true;
-              xray = false;
-              noise = 0.002;
-              contrast = 0.65;
-              brightness = 0.7;
-              vibrancy = 0.15;
-              vibrancy_darkness = 0.1;
-              special = false;
-              popups = false;
-              popups_ignorealpha = 0.2;
+              enabled = false;
             };
 
             shadow = {
               enabled = true;
-              range = 5;
+              range = 6;
               render_power = 3;
               sharp = false;
-              offset = "0, 1";
-              scale = 1.3;
+              offset = "0 2";
+              color = "rgba(0f0b06cc)";
+              color_inactive = "rgba(0f0b0699)";
+              scale = 1.0;
             };
           };
 
@@ -560,32 +703,47 @@
 
           bezier = [
             "linear, 0, 0, 1, 1"
-            "smoothOut, 0.36, 0, 0.66, -0.56"
-            "smoothIn, 0.25, 1, 0.5, 1"
-            "overshot, 0.05, 0.9, 0.1, 1.1"
-            "crazyshot, 0.1, 1.5, 0.76, 0.92"
-            "softAcDecel, 0.26, 0.26, 0.15, 1"
-            "decel, 0.05, 0.9, 0.1, 1.0"
-            "accel, 0.3, 0, 0.8, 0.15"
-            "woodie, 0.05, 0.03, 0, 0.97"
-            "expo, 0.01, 1.56, 0.06, 1"
+            "crton, 0.18, 0.86, 0.22, 1"
+            "crtoff, 0.62, 0, 0.88, 0.12"
+            "phosphor, 0.45, 0, 0.72, 0.38"
+            "reflow, 0.82, 0, 0.38, 1"
           ];
 
           animation = [
-            "windows, 1, 1.5, smoothOut, popin 70%"
-            "windowsIn, 1, 1.5, smoothOut, popin 70%"
-            "windowsOut, 1, 1.5, smoothIn, popin 50%"
-            "border, 1, 8, default"
-            "fade, 1, 1.5, decel"
-            "fadeIn, 1, 1.5, decel"
-            "fadeOut, 1, 1, accel"
-            "fadeSwitch, 1, 1.5, decel"
-            "layersIn, 1, 1.5, decel, slide"
-            "layersOut, 1, 1, accel"
-            "fadeLayersIn, 1, 1.5, decel"
-            "fadeLayersOut, 1, 1, accel"
-            "workspaces, 1, 2, decel, slide"
-            "specialWorkspace, 1, 1.5, decel, slidevert"
+            "global, 1, 2.2, crton"
+            "windows, 1, 2.4, crton"
+            "windowsIn, 1, 2.6, crton, popin 0%"
+            "windowsOut, 1, 2.2, crtoff, popin 0%"
+            "windowsMove, 1, 2, crton"
+            "fade, 1, 2, crton"
+            "fadeIn, 1, 2.4, crton"
+            "fadeOut, 1, 4.6, phosphor"
+            "fadeSwitch, 1, 1.6, crton"
+            "fadeShadow, 1, 1.8, crton"
+            "fadeGlow, 1, 1.8, crton"
+            "fadeDim, 1, 1.8, crton"
+            "fadeDpms, 1, 2.4, crton"
+            "fadeLayers, 1, 2, crton"
+            "fadeLayersIn, 1, 2.2, crton"
+            "fadeLayersOut, 1, 1.4, phosphor"
+            "fadePopups, 1, 1.4, crton"
+            "fadePopupsIn, 1, 1.2, crton"
+            "fadePopupsOut, 1, 0.8, phosphor"
+            "border, 1, 1.8, linear"
+            "layers, 1, 2, crton"
+            "layersIn, 1, 2.2, crton, fade"
+            "layersOut, 1, 1.4, phosphor, fade"
+            "workspaces, 1, 2.6, crton, slidefade"
+            "workspacesIn, 1, 2.6, crton, slidefade"
+            "workspacesOut, 1, 2.2, crtoff, slidefade"
+            "specialWorkspace, 1, 2.4, crton, slidefadevert"
+            "specialWorkspaceIn, 1, 2.6, crton, slidefadevert"
+            "specialWorkspaceOut, 1, 2, crtoff, slidefadevert"
+            "zoomFactor, 1, 3.5, linear"
+            "monitorAdded, 1, 3, crton"
+            "borderangle, 0, 1, linear"
+            "shadowangle, 0, 1, linear"
+            "glowangle, 0, 1, linear"
           ];
 
           input = {
@@ -649,6 +807,8 @@
             disable_hyprland_logo = true;
             disable_splash_rendering = true;
             force_default_wallpaper = 0;
+            background_color = "rgba(0f0c08ff)";
+            splash_font_family = "Terminess Nerd Font Mono";
             vrr = 2;
             mouse_move_enables_dpms = false;
             key_press_enables_dpms = true;
@@ -666,7 +826,7 @@
             exit_window_retains_fullscreen = false;
             initial_workspace_tracking = 1;
             middle_click_paste = false;
-            render_unfocused_fps = 15;
+            render_unfocused_fps = 60;
             disable_xdg_env_checks = false;
           };
 
@@ -674,6 +834,10 @@
             enabled = true;
             use_nearest_neighbor = true;
             force_zero_scaling = false;
+          };
+
+          layers = {
+            allow_new_top_layers_over_existing_fullscreen = false;
           };
 
           ecosystem = {
@@ -702,7 +866,6 @@
             "SUPER ALT, B, exec, uwsm app -- chromium"
             "SUPER, Return, exec, uwsm app -- foot"
             "SUPER, V, exec, uwsm app -- pavucontrol"
-            "SUPER, D, exec, uwsm app -- legcord"
 
             "SUPER CTRL ALT, P, exec, systemctl poweroff"
             "SUPER CTRL ALT, R, exec, systemctl reboot"
@@ -717,6 +880,7 @@
             "SUPER, F12, pin"
             "SUPER, N, exec, hyprctl hyprsunset gamma 100 && hyprctl hyprsunset identity"
             "SUPER SHIFT, N, exec, hyprctl hyprsunset gamma 60 && hyprctl hyprsunset temperature 3700"
+            "SUPER CTRL, N, exec, makoctl mode -t do-not-disturb"
 
             "SUPER, H, movefocus, l"
             "SUPER, L, movefocus, r"
@@ -795,13 +959,50 @@
             "idle_inhibit fullscreen, match:class ^steam_app_.*"
             "idle_inhibit fullscreen, match:title ^(.*\\[Playing\\].*)$"
             "idle_inhibit fullscreen, match:class ^(com.stremio.stremio)$"
-            "idle_inhibit focus, match:class ^(tidal-hifi)$"
+            "no_dim 1, match:class ^(mpv)$"
+            "no_dim 1, match:class ^(com.stremio.stremio)$"
+            "no_dim 1, match:class ^(steam_app_.*)$"
             "fullscreen 1, match:class ^(steam_app_.*)"
             "immediate 1, match:class ^(steam_app_.*)"
             "no_blur 1, match:class ^(steam_app_.*)"
             "no_anim 1, match:class ^(steam_app_.*)"
           ];
         };
+
+        extraConfig = ''
+          local crt = false
+          hl.bind("SUPER + CTRL + C", function()
+            crt = not crt
+            hl.config({ decoration = { screen_shader = crt and "${crtShader}" or "" } })
+          end)
+
+          local motion = true
+          hl.bind("SUPER + CTRL + A", function()
+            motion = not motion
+            hl.config({ animations = { enabled = motion } })
+          end)
+
+          local reflow_timer = nil
+          local function restore_move()
+            hl.animation({ leaf = "windowsMove", enabled = true, speed = 2, bezier = "crton" })
+          end
+
+          hl.on("window.close", function()
+            hl.animation({ leaf = "windowsMove", enabled = true, speed = 3.6, bezier = "reflow" })
+            if reflow_timer then
+              reflow_timer:set_timeout(500)
+            else
+              reflow_timer = hl.timer(function()
+                restore_move()
+                reflow_timer = nil
+              end, { timeout = 500, type = "oneshot" })
+            end
+          end)
+
+          hl.on("window.open", function()
+            restore_move()
+          end)
+        '';
       };
 
       desktops.waybar = {
@@ -812,68 +1013,85 @@
             border: none;
             border-radius: 0;
             min-height: 0;
-            font-family: "Overpass Nerd Font Mono";
-            font-size: 12px;
-            font-weight: bold;
+            font-family: "Terminess Nerd Font Mono";
+            font-size: 14px;
+            font-weight: 400;
           }
           window#waybar {
-            background: #282828;
+            background: #1d2021;
             border-bottom: 1px solid #3c3836;
-            color: #ebdbb2;
+            color: #d5c4a1;
+          }
+          .modules-left > widget {
+            padding: 0 4px;
           }
           .modules-right > widget {
-            padding: 0 3px;
-            min-width: 38px;
+            padding: 0 6px;
+            min-width: 30px;
           }
           #workspaces button {
-            padding: 0 4px;
-            min-width: 20px;
+            padding: 0 6px;
+            min-width: 24px;
+            min-height: 26px;
             background: transparent;
-            color: #a89984;
-            border: 1px solid #3c3836;
+            color: #d5c4a1;
           }
-          #workspaces button.active {
-            background: transparent;
-            border-color: #fabd2f;
+          #workspaces button.empty {
+            color: #a89984;
           }
           #workspaces button.visible {
-            background: rgba(131,165,152,0.3);
-            box-shadow: inset 0 -2px #83a598;
+            color: #fabd2f;
+            border-bottom: 2px solid #d79921;
+          }
+          #workspaces button.active {
+            background: #fabd2f;
+            color: #1d2021;
           }
           #workspaces button.urgent {
-            background: rgba(251,73,52,0.3);
-            box-shadow: inset 0 -2px #fb4934;
+            background: rgba(251, 73, 52, 0.18);
+            color: #fb4934;
           }
           #workspaces button.persistent {
-            background: rgba(211,134,155,0.3);
-            box-shadow: inset 0 -2px #d3869b;
+            color: #d3869b;
           }
-          #windowcount { color: #ebdbb2; }
-          #cpu { color: #d79921; }
-          #memory { color: #b16286; }
-          #battery { color: #8ec07c; }
-          #wireplumber { color: #8be9fd; }
-          #network { color: #b8bb26; }
-          #clock { color: #fabd2f; }
-          #idle_inhibitor.activated { color: #fabd2f; }
+          #window {
+            color: #ebdbb2;
+          }
+          #clock {
+            color: #fabd2f;
+          }
+          #cpu, #memory, #battery, #wireplumber, #network, #idle_inhibitor {
+            color: #d5c4a1;
+          }
+          #idle_inhibitor.activated {
+            color: #fabd2f;
+          }
+          #battery.warning {
+            color: #fabd2f;
+          }
+          #battery.critical {
+            color: #fb4934;
+          }
+          #network.disconnected {
+            color: #fb4934;
+          }
           tooltip {
-            background: #282828;
-            border: 1px solid #fabd2f;
-            padding: 5px 8px;
+            background: #1d2021;
+            border: 2px solid #fabd2f;
+            padding: 6px 10px;
             color: #ebdbb2;
           }
         '';
 
         settings = [
           {
-            height = 22;
+            height = 30;
             layer = "top";
             position = "top";
-            spacing = 1;
+            spacing = 6;
 
             modules-left = [
               "hyprland/workspaces"
-              "hyprland/windowcount"
               "hyprland/window"
             ];
 
@@ -890,9 +1108,9 @@
             ];
 
             clock = {
-              format = "{:%a %d %b %H:%M:%S}";
+              format = "{:%a %d %b %H:%M}";
               tooltip-format = "{calendar}";
-              interval = 1;
+              interval = 10;
               calendar = {
                 mode = "month";
                 weeks-pos = "right";
@@ -911,7 +1129,7 @@
             };
 
             battery = {
-              format = "{icon}{capacity}%";
+              format = "<span size='x-large'>{icon}</span>{capacity}%";
               format-icons = [
                 "󰁺"
                 "󰁻"
@@ -931,18 +1149,18 @@
             };
 
             cpu = {
-              format = "󰻠 {usage}%";
+              format = "<span size='x-large'>󰻠</span> {usage}%";
               interval = 10;
             };
 
             memory = {
-              format = "󰍛 {percentage}%";
+              format = "<span size='x-large'>󰍛</span> {percentage}%";
               interval = 30;
             };
 
             wireplumber = {
-              format = "{icon}{volume}%";
-              format-muted = "󰝟";
+              format = "<span size='x-large'>{icon}</span>{volume}%";
+              format-muted = "<span size='x-large'>󰝟</span>";
               format-icons.default = [
                 "󰕿"
                 "󰖀"
@@ -952,9 +1170,9 @@
             };
 
             network = {
-              format-wifi = "󰖩 {bandwidthDownBits}";
-              format-ethernet = "󰈁 {bandwidthDownBits}";
-              format-disconnected = "󰈂";
+              format-wifi = "<span size='x-large'>󰖩</span> {bandwidthDownBits}";
+              format-ethernet = "<span size='x-large'>󰈁</span> {bandwidthDownBits}";
+              format-disconnected = "<span size='x-large'>󰈂</span>";
               tooltip-format = ''
                 󰩟 {ipaddr}
                 󰭴 {ifname}
@@ -962,7 +1180,7 @@
             };
 
             idle_inhibitor = {
-              format = "{icon}";
+              format = "<span size='x-large'>{icon}</span>";
               format-icons = {
                 activated = "󰅶";
                 deactivated = "󰾪";
@@ -971,44 +1189,62 @@
             };
 
             tray = {
-              icon-size = 14;
+              icon-size = 18;
               spacing = 4;
             };
 
             "hyprland/workspaces" = {
-              format = "<sup>{icon}</sup>{windows}";
+              format = "<span size='x-large'>{icon}{windows}</span>";
               format-window-separator = " ";
               format-icons = {
-                "1" = "一";
-                "2" = "二";
-                "3" = "三";
-                "4" = "四";
-                "5" = "五";
-                "6" = "六";
-                "7" = "七";
-                "8" = "八";
-                "9" = "九";
-                "10" = "十";
+                "1" = "󰬺";
+                "2" = "󰬻";
+                "3" = "󰬼";
+                "4" = "󰬽";
+                "5" = "󰬾";
+                "6" = "󰬿";
+                "7" = "󰭀";
+                "8" = "󰭁";
+                "9" = "󰭂";
+                "10" = "󰿩";
                 active = "●";
-                default = "";
+                default = "·";
                 empty = "○";
-                visible = "◎";
-                urgent = "⚠";
-                persistent = "⬡";
+                visible = "◆";
+                urgent = "▲";
+                persistent = "■";
+                "G" = "·";
               };
               show-special = true;
               sort-by = "number";
               all-outputs = false;
               window-rewrite = {
                 "class<firefox>" = "󰈹";
-                "class<foot>" = "";
-                "class<dev.zed.Zed>" = "";
-                "class<com.stremio.stremio>" = "";
+                "class<foot>" = "󰆍";
+                "class<vscodium>" = "󰨞";
+                "class<codium>" = "󰨞";
+                "class<VSCodium>" = "󰨞";
+                "class<com.stremio.stremio>" = "󰟴";
                 "class<chromium-browser>" = "󰊯";
                 "class<steam>" = "󰓓";
-                "class<legcord>" = "";
+                "class<steam_app_.*>" = "󰊖";
+                "class<obs>" = "󰻂";
+                "class<com.obsproject.Studio>" = "󰻂";
+                "class<Element>" = "󰘨";
+                "class<element-desktop>" = "󰘨";
+                "class<PrismLauncher>" = "󰍳";
+                "class<org.prismlauncher.PrismLauncher>" = "󰍳";
+                "class<r2modman.*>" = "󰏖";
+                "class<sone>" = "󰝚";
+                "class<.*warzone.*>" = "󰴺";
+                "class<dolphin-emu>" = "󰥠";
+                "class<bleachbit>" = "󰃢";
+                "class<pavucontrol.*>" = "󰕾";
+                "class<protontricks.*>" = "󰖷";
+                "class<.*wivrn.*>" = "󰢔";
+                "class<mpv>" = "󰕧";
               };
-              window-rewrite-default = "";
+              window-rewrite-default = "󰖯";
               on-scroll-up = "workspace e+1";
               on-scroll-down = "workspace e-1";
             };
@@ -1019,12 +1255,6 @@
               format = " {title}";
               max-length = 60;
               all-outputs = false;
-            };
-
-            "hyprland/windowcount" = {
-              format = "[{}]";
-              format-empty = "[0]";
-              separate-outputs = true;
             };
           }
         ];
@@ -1062,6 +1292,74 @@
         };
 
         mimeApps.enable = true;
+
+        config.files = {
+          "hypr/shaders/crt.frag".source = crtShader;
+
+          "hypr/hyprpaper.conf".text = ''
+            splash = false
+            ipc = true
+
+            wallpaper {
+              monitor =
+              path = ${wallpaper}
+              fit_mode = cover
+            }
+          '';
+
+          "mako/config".text = ''
+            font=Terminess Nerd Font Mono 14
+            background-color=#1d2021ff
+            text-color=#ebdbb2ff
+            border-color=#fabd2fff
+            progress-color=over #d79921ff
+            border-size=2
+            border-radius=0
+            padding=12
+            outer-margin=40,10,10,10
+            margin=8
+            width=380
+            height=180
+            max-icon-size=48
+            default-timeout=8000
+            max-visible=3
+            max-history=10
+            anchor=top-right
+            layer=top
+            icons=1
+            markup=1
+            format=<b>%s</b>\n%b
+
+            [mode=do-not-disturb]
+            invisible=1
+          '';
+        };
+      };
+
+      systemd.services = {
+        hyprpaper = {
+          description = "Hyprland wallpaper daemon";
+          partOf = [ "graphical-session.target" ];
+          after = [ "graphical-session.target" ];
+          wantedBy = [ "graphical-session.target" ];
+          unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
+          serviceConfig = {
+            ExecStart = "${pkgs.hyprpaper}/bin/hyprpaper";
+            Restart = "on-failure";
+          };
+        };
+
+        mako = {
+          description = "Lightweight Wayland notification daemon";
+          partOf = [ "graphical-session.target" ];
+          after = [ "graphical-session.target" ];
+          wantedBy = [ "graphical-session.target" ];
+          unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
+          serviceConfig = {
+            ExecStart = "${pkgs.mako}/bin/mako";
+            Restart = "on-failure";
+          };
+        };
       };
 
       fonts.fontconfig = {
@@ -1070,6 +1368,7 @@
         hinting = "slight";
         # The HDMI panel is rotated 90 degrees; RGB subpixels would fringe.
         subpixelRendering = "none";
+        defaultFonts.monospace = [ "Terminess Nerd Font Mono" ];
       };
 
       packages = with pkgs; [
@@ -1090,6 +1389,12 @@
         ungoogled-chromium
         man-db
         xdg-user-dirs
+        nerd-fonts.terminess-ttf
+        hyprpaper
+        mako
+        mpv
+        hyprshot
+        playerctl
       ];
     };
 }

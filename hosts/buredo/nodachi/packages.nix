@@ -53,6 +53,8 @@
     in
     {
       environment.systemPackages = with pkgs; [
+        easyeffects
+        qpwgraph
         pavucontrol
         podman-compose
         prismlauncher
