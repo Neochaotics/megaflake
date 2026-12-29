@@ -1,5 +1,8 @@
 # `nodachi` GPU Thermal & Performance — Outcome
 
+Historical record from 2026-08-26. Some file paths below predate the current
+tree layout; the measurements remain the source for the current GPU settings.
+
 ## Problem
 
 The Sapphire Nitro+ RX 6950 XT repeatedly hit **Critical Thermal Fault (SW CTF) shutdowns**
