@@ -8,12 +8,14 @@ _: {
     # generated `search.json.mozlz4` is byte-identical.
     {
       config,
+      inputs,
       lib,
       pkgs,
       ...
     }:
     let
       cfg = config.programs.firefox.search;
+      searchBuilder = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.firefox-search-build;
 
       appName = "Firefox";
 
@@ -172,30 +174,22 @@ _: {
       privateSalt =
         if cfg.privateDefault != null then profilePath + cfg.privateDefault + disclaimer else null;
 
-      file =
-        pkgs.runCommand "search.json.mozlz4"
-          {
-            nativeBuildInputs = [
-              pkgs.mozlz4a
-              pkgs.openssl
-            ];
-            json = builtins.toJSON settings;
-            inherit salt privateSalt;
-          }
-          ''
-            appName=${lib.escapeShellArg appName}
-
-            salt=''${salt//@appName@/"$appName"}
-            privateSalt=''${privateSalt//@appName@/"$appName"}
-
-            if [[ -n $salt ]]; then
-              export hash=$(echo -n "$salt" | openssl dgst -sha256 -binary | base64)
-              export privateHash=$(echo -n "$privateSalt" | openssl dgst -sha256 -binary | base64)
-              mozlz4a <(substituteStream json search.json.in --subst-var hash --subst-var privateHash) "$out"
-            else
-              mozlz4a <(echo "$json") "$out"
-            fi
-          '';
+      settingsFile = pkgs.writeText "firefox-search.json" (builtins.toJSON settings);
+      file = derivation {
+        name = "search.json.mozlz4";
+        system = pkgs.stdenv.hostPlatform.system;
+        builder = "${searchBuilder}/bin/firefox-search-build";
+        args = [
+          "--json"
+          settingsFile
+          "--app-name"
+          appName
+          "--salt"
+          (if salt == null then "" else salt)
+          "--private-salt"
+          (if privateSalt == null then "" else privateSalt)
+        ];
+      };
     in
     {
       options.programs.firefox.search = {
