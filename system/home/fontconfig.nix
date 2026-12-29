@@ -8,6 +8,7 @@ _: {
     # user profile store path.
     {
       config,
+      inputs,
       lib,
       pkgs,
       ...
@@ -15,6 +16,19 @@ _: {
     let
       cfg = config.fonts.fontconfig;
       xml = pkgs.formats.xml { };
+      installTree = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.install-tree;
+
+      mkDummyDir =
+        name:
+        derivation {
+          inherit name;
+          system = pkgs.stdenv.hostPlatform.system;
+          builder = "${installTree}/bin/install-tree";
+          args = [
+            "--dir"
+            "lib/fontconfig"
+          ];
+        };
 
       inherit (lib) mkOption optional optionals;
 
@@ -179,8 +193,8 @@ _: {
         packages = [
           # Make sure that buildEnv creates a real directory path so that we avoid
           # trying to write to a read-only location.
-          (pkgs.runCommandLocal "dummy-fc-dir1" { } "mkdir -p $out/lib/fontconfig")
-          (pkgs.runCommandLocal "dummy-fc-dir2" { } "mkdir -p $out/lib/fontconfig")
+          (mkDummyDir "dummy-fc-dir1")
+          (mkDummyDir "dummy-fc-dir2")
         ];
 
         fonts.fontconfig.configFile = {

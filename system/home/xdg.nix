@@ -6,6 +6,7 @@ _: {
     # (BSD-3-Clause, (c) Home Manager contributors).
     {
       config,
+      inputs,
       lib,
       pkgs,
       ...
@@ -13,6 +14,21 @@ _: {
     let
       cfg = config.xdg;
       inherit (cfg) userDirs;
+      installTree = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.install-tree;
+
+      mkDummyDir =
+        name:
+        derivation {
+          inherit name;
+          system = pkgs.stdenv.hostPlatform.system;
+          builder = "${installTree}/bin/install-tree";
+          args = [
+            "--dir"
+            "share/applications"
+            "--dir"
+            "share/mime/packages"
+          ];
+        };
 
       userDirsBindings = lib.mapAttrs' (k: v: lib.nameValuePair "XDG_${k}_DIR" v) (
         lib.filterAttrs (_n: v: !isNull v) {
@@ -216,12 +232,8 @@ _: {
             pkgs.shared-mime-info
 
             # Make sure the target directories will be real directories.
-            (pkgs.runCommandLocal "dummy-xdg-mime-dirs1" { } ''
-              mkdir -p $out/share/{applications,mime/packages}
-            '')
-            (pkgs.runCommandLocal "dummy-xdg-mime-dirs2" { } ''
-              mkdir -p $out/share/{applications,mime/packages}
-            '')
+            (mkDummyDir "dummy-xdg-mime-dirs1")
+            (mkDummyDir "dummy-xdg-mime-dirs2")
           ];
         })
       ];
