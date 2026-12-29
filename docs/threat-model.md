@@ -22,8 +22,9 @@ connection is authenticated; the local user session is not treated as root.
 
 - The user password hash remains committed until a replacement login path is
   provisioned and the password is rotated.
-- DNSSEC validation is disabled because the router serves an unsigned private
-  zone. Enable validation with an explicit trust policy.
+- DNSSEC split trust is owned by the router's Unbound instance. The
+  workstation forwards only to the router and NetBird DNS, with public
+  fallback resolvers removed.
 - Sunshine opens firewall ports and uses `capSysAdmin` until the network path
   is moved to an authenticated path with least privilege.
 - Paseo remains a temporary local service with its current relay setting.

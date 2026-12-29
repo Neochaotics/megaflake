@@ -42,8 +42,9 @@ These need backup and restore procedures, not Nix declarations.
 ## Known temporary exceptions
 
 - Paseo data and its relay stay local while Paseo is on the backburner.
-- NetworkManager connection profiles remain local; wireless credentials are not
-  declared in Nix.
+- iwd wireless profiles live in `/var/lib/iwd`; wireless credentials are not
+  declared in Nix until they move to agenix.
+- The router remains the DNS resolver and owns DoH and DNSSEC split trust.
 - The current user password hash remains in the repository until a secret-backed
   login path is provisioned and the password is rotated.
 - Sunshine configuration is still editable through its UI until the network

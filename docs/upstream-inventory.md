@@ -53,8 +53,8 @@ Move these only after they meet the local cleanup rules.
 
 ## Local only
 
-- `system/network/networkmanager.nix`: workstation networking choice; not ported.
-- `hosts/buredo/nodachi/gpu.nix`: hardware tuning and profile data.
+- `system/network/workstation.nix`: local workstation DNS, iwd, iwmenu, and NetBird settings.
+- `hosts/buredo/nodachi/gpu.nix`: hardware tuning and LACT profile data at stock voltage.
 - `hosts/buredo/nodachi/hardware.nix`, `disks.nix`: host hardware data.
 - `hosts/buredo/nodachi/hjem.nix`: remaining fonts, packages, and service
   units; `hjem-hyprland.nix`, `hjem-user.nix`, `hjem-rum.nix`, and
