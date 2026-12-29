@@ -136,6 +136,9 @@
         };
         extraModules = [
           inputs.self.modules.hjem.nodachi
+          inputs.self.modules.hjem.nodachi-rum
+          inputs.self.modules.hjem.nodachi-user
+          inputs.self.modules.hjem.nodachi-waybar
           inputs.hjem-rum.hjemModules.default
 
           inputs.self.modules.hjem.home
