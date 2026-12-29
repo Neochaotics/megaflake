@@ -101,6 +101,12 @@
 
         # Razer Basilisk Ultimate Mouse (1532:0086)
         SUBSYSTEM=="usb", ATTR{idVendor}=="1532", ATTR{idProduct}=="0086", ATTR{power/control}="on", ATTR{power/autosuspend}="-1"
+
+        # Grant serial and I2C nodes to the active local session. Permanent
+        # group membership remains as a fallback for containers and headless use.
+        SUBSYSTEM=="tty", KERNEL=="ttyUSB*", TAG+="uaccess"
+        SUBSYSTEM=="tty", KERNEL=="ttyACM*", TAG+="uaccess"
+        SUBSYSTEM=="i2c-dev", TAG+="uaccess"
       '';
 
       /*
@@ -110,7 +116,8 @@
       */
       services.udev.packages = [ pkgs.keychron-udev-rules ];
 
-      services.ddccontrol.enable = true;
+      # Monitor brightness goes through the compiled tool and ddcutil; the
+      # background ddccontrol daemon is not required.
 
       hardware = {
         cpu.amd.sev.enable = true;

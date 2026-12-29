@@ -13,6 +13,7 @@
         extraGroups = [
           "dialout"
           "gamemode"
+          "i2c"
           "wheel"
         ];
         openssh.authorizedKeys.keys = [
