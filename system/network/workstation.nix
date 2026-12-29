@@ -8,6 +8,9 @@
         wireless.iwd.enable = true;
         firewall.extraCommands = ''
           ${pkgs.iptables}/bin/iptables -I FORWARD 1 -i wt0 -o wt0 -j DROP
+          ${pkgs.iptables}/bin/iptables -I FORWARD 1 -i wt1 -o wt1 -j DROP
+          ${pkgs.iptables}/bin/iptables -I FORWARD 1 -i wt0 -o wt1 -j DROP
+          ${pkgs.iptables}/bin/iptables -I FORWARD 1 -i wt1 -o wt0 -j DROP
         '';
       };
 
@@ -23,8 +26,26 @@
           FallbackDNS = [ ];
         };
         netbird = {
-          enable = true;
+          enable = false;
           ui.enable = false;
+          clients = {
+            buredo = {
+              interface = "wt0";
+              port = 51820;
+              login = {
+                enable = true;
+                setupKeyFile = "/run/agenix/netbird-buredo-setup-key";
+              };
+            };
+            bigmonkey = {
+              interface = "wt1";
+              port = 51821;
+              login = {
+                enable = true;
+                setupKeyFile = "/run/agenix/netbird-bigmonkey-setup-key";
+              };
+            };
+          };
         };
       };
     };

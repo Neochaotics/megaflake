@@ -16,7 +16,9 @@ What the tree owns and what must stay outside it.
 - The user password hash and any replacement login credential.
 - SSH private keys and security-key PINs.
 - LUKS passphrases or recovery keys.
-- NetBird enrollment credentials and private machine state.
+- NetBird enrollment credentials and private machine state. The two client
+  instances use separate agenix secrets and state directories: buredo on
+  `wt0`, bigmonkey on `wt1`.
 - Sunshine pairing keys and client credentials.
 - Model-provider API keys.
 - Backup repository credentials.

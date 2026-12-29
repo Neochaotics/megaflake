@@ -15,6 +15,9 @@ connection is authenticated; the local user session is not treated as root.
 - Long-running local services use restart backoff, start limits, stop
   timeouts, and filesystem or process sandboxing.
 - LACT configuration is read-only from the store.
+- NetBird runs as two separate clients: buredo on `wt0` and bigmonkey on
+  `wt1`. Forwarding between the two interfaces is dropped so the workstation
+  cannot bridge the meshes.
 - Nix-mineral provides the base hardening preset; workstation deviations are
   explicit in `system/hardening/workstation.nix`.
 
