@@ -19,6 +19,10 @@
         Those displaced the cursor from the real pointer position and smeared
         the screen edges.
       */
+      desktopCommand = "${
+        inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.desktop-commands
+      }/bin/desktop-command";
+
       crtShader = pkgs.writeText "crt.frag" ''
         #version 300 es
         precision mediump float;
@@ -869,7 +873,7 @@
           };
 
           bind = [
-            "SUPER, R, exec, pkill fuzzel || uwsm app -- fuzzel"
+            "SUPER, R, exec, ${desktopCommand} fuzzel-toggle"
             "SUPER, B, exec, uwsm app -- firefox"
             "SUPER ALT, B, exec, uwsm app -- chromium"
             "SUPER, Return, exec, uwsm app -- foot"
@@ -886,8 +890,8 @@
             "SUPER, F10, togglefloating"
             "SUPER, F11, fullscreen, 0"
             "SUPER, F12, pin"
-            "SUPER, N, exec, hyprctl hyprsunset gamma 100 && hyprctl hyprsunset identity"
-            "SUPER SHIFT, N, exec, hyprctl hyprsunset gamma 60 && hyprctl hyprsunset temperature 3700"
+            "SUPER, N, exec, ${desktopCommand} hypr-sunset identity"
+            "SUPER SHIFT, N, exec, ${desktopCommand} hypr-sunset warm"
             "SUPER CTRL, N, exec, makoctl mode -t do-not-disturb"
 
             "SUPER, H, movefocus, l"
@@ -1272,7 +1276,7 @@
         enable = true;
         settings = {
           general = {
-            lock_cmd = "pidof hyprlock || hyprlock";
+            lock_cmd = "${desktopCommand} hyprlock-guard";
             after_sleep_cmd = "hyprctl dispatch dpms on";
           };
 
@@ -1392,6 +1396,7 @@
       };
 
       packages = with pkgs; [
+        inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.desktop-commands
         inputs.freedpom.packages.${pkgs.stdenv.hostPlatform.system}.sone-patched
         stremio-linux-shell
         warzone2100
