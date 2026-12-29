@@ -78,6 +78,8 @@ _: {
           description = "hyprsunset - Hyprland's blue-light filter";
           after = [ cfg.systemdTarget ];
           partOf = [ cfg.systemdTarget ];
+          startLimitIntervalSec = 300;
+          startLimitBurst = 10;
           unitConfig = {
             ConditionEnvironment = "WAYLAND_DISPLAY";
             "X-Restart-Triggers" = lib.optional (
@@ -89,8 +91,11 @@ _: {
             ExecStart = "${lib.getExe cfg.package}${
               lib.optionalString (cfg.extraArgs != [ ]) " ${lib.escapeShellArgs cfg.extraArgs}"
             }";
-            Restart = "always";
-            RestartSec = "10";
+            Restart = "on-failure";
+            RestartSec = "2s";
+            RestartSteps = 5;
+            RestartMaxDelaySec = "120s";
+            TimeoutStopSec = "10s";
           };
         };
       };

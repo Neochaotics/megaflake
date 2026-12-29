@@ -120,6 +120,8 @@ _: {
               partOf = [ "tray.target" ] ++ cfg.systemd.targets;
               after = cfg.systemd.targets;
               wantedBy = [ "tray.target" ] ++ cfg.systemd.targets;
+              startLimitIntervalSec = 300;
+              startLimitBurst = 10;
               unitConfig = {
                 ConditionEnvironment = "WAYLAND_DISPLAY";
                 "X-Reload-Triggers" =
@@ -133,6 +135,10 @@ _: {
                 ExecStart = "${cfg.package}/bin/waybar${lib.optionalString cfg.systemd.enableDebug " -l debug"}";
                 KillMode = "mixed";
                 Restart = "on-failure";
+                RestartSec = "2s";
+                RestartSteps = 5;
+                RestartMaxDelaySec = "120s";
+                TimeoutStopSec = "10s";
               };
             };
 

@@ -77,7 +77,7 @@
 
       manifestFile = pkgs.writeText "model-store-manifest.json" (
         builtins.toJSON {
-          root = cfg.root;
+          inherit (cfg) root;
           inherit storeUri;
           nix = lib.getExe config.nix.package;
           models = lib.mapAttrs (name: model: {

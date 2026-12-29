@@ -100,6 +100,7 @@ _: {
             ExecStop = [ "${lib.getExe config.programs.uwsm.package} stop" ];
             TimeoutStopSec = 120;
             Restart = "always";
+            RestartSec = "5s";
           };
         };
       };

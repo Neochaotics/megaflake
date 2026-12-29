@@ -1345,10 +1345,16 @@
           partOf = [ "graphical-session.target" ];
           after = [ "graphical-session.target" ];
           wantedBy = [ "graphical-session.target" ];
+          startLimitIntervalSec = 300;
+          startLimitBurst = 10;
           unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
           serviceConfig = {
             ExecStart = "${pkgs.hyprpaper}/bin/hyprpaper";
             Restart = "on-failure";
+            RestartSec = "2s";
+            RestartSteps = 5;
+            RestartMaxDelaySec = "120s";
+            TimeoutStopSec = "10s";
           };
         };
 
@@ -1357,10 +1363,16 @@
           partOf = [ "graphical-session.target" ];
           after = [ "graphical-session.target" ];
           wantedBy = [ "graphical-session.target" ];
+          startLimitIntervalSec = 300;
+          startLimitBurst = 10;
           unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
           serviceConfig = {
             ExecStart = "${pkgs.mako}/bin/mako";
             Restart = "on-failure";
+            RestartSec = "2s";
+            RestartSteps = 5;
+            RestartMaxDelaySec = "120s";
+            TimeoutStopSec = "10s";
           };
         };
       };

@@ -12,7 +12,12 @@
       daemon = inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.webcam-controls;
       configFile = pkgs.writeText "webcam-controls.json" (
         builtins.toJSON {
-          inherit (cfg) deviceName vendorId productId controls;
+          inherit (cfg)
+            deviceName
+            vendorId
+            productId
+            controls
+            ;
         }
       );
     in

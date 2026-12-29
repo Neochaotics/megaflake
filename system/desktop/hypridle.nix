@@ -78,6 +78,8 @@ _: {
           description = "hypridle";
           after = [ cfg.systemdTarget ];
           partOf = [ cfg.systemdTarget ];
+          startLimitIntervalSec = 300;
+          startLimitBurst = 10;
           unitConfig = {
             ConditionEnvironment = "WAYLAND_DISPLAY";
             "X-Restart-Triggers" = lib.optional (cfg.settings != { }) confPath;
@@ -85,8 +87,11 @@ _: {
 
           serviceConfig = {
             ExecStart = "${lib.getExe cfg.package}";
-            Restart = "always";
-            RestartSec = "10";
+            Restart = "on-failure";
+            RestartSec = "2s";
+            RestartSteps = 5;
+            RestartMaxDelaySec = "120s";
+            TimeoutStopSec = "10s";
           };
         };
       };

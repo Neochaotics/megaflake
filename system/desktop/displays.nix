@@ -243,12 +243,10 @@ _: {
             inherit system;
             builder = "${installTree}/bin/install-tree";
             args = lib.concatLists (
-              lib.mapAttrsToList (
-                name: disp: [
-                  "--file"
-                  "lib/firmware/edid/${name}.bin=${disp.edid}"
-                ]
-              ) withEdid
+              lib.mapAttrsToList (name: disp: [
+                "--file"
+                "lib/firmware/edid/${name}.bin=${disp.edid}"
+              ]) withEdid
             );
           };
 

@@ -170,9 +170,16 @@
           buffers; tighten it after reading MemoryPeak.
         */
         systemd.services.llama-swap = {
+          startLimitIntervalSec = 300;
+          startLimitBurst = 10;
           unitConfig.RequiresMountsFor = [ store.root ];
           serviceConfig = {
             ReadOnlyPaths = [ store.root ];
+            Restart = "on-failure";
+            RestartSec = lib.mkForce "2s";
+            RestartSteps = 5;
+            RestartMaxDelaySec = "120s";
+            TimeoutStopSec = "30s";
 
             DynamicUser = lib.mkForce false;
             PrivateUsers = lib.mkForce false;
