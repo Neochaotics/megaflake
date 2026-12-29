@@ -56,8 +56,8 @@
         inputs.self.modules.nixos.opencode-local
         inputs.self.modules.nixos.paseo
         inputs.self.modules.nixos.rocm
-        inputs.self.modules.nixos.ssh-desktop
-        inputs.self.modules.nixos.tcp-tuning
+        inputs.self.modules.nixos.desktop-network-tuning
+        inputs.freedpom.modules.nixos.tcp-tuning
         inputs.self.modules.nixos.uutils
         inputs.self.modules.nixos.uwsm-session
         inputs.self.modules.nixos.webcam-controls
