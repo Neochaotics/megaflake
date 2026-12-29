@@ -351,7 +351,10 @@
         };
       };
 
-      services.sshAgent.enable = true;
+      services.sshAgent = {
+        enable = true;
+        defaultMaximumIdentityLifetime = 28800;
+      };
 
       files.".ssh/config".text = ''
         Host github
@@ -388,13 +391,13 @@
           IdentityFile /home/quinno/.config/ssh/id_ed25519_key_sk
 
         Host *
-          AddKeysToAgent yes
+          AddKeysToAgent confirm
           Compression no
           ControlMaster no
           ControlPath /home/quinno/.config/ssh/master-%r@%n:%p
           ControlPersist no
-          ForwardAgent yes
-          HashKnownHosts no
+          ForwardAgent no
+          HashKnownHosts yes
           IdentitiesOnly yes
           ServerAliveCountMax 3
           ServerAliveInterval 0
