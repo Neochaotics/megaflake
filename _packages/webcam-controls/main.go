@@ -52,7 +52,9 @@ func main() {
 	go listen(ctx, events, logger)
 
 	logger.Info("webcam controls started", "device", cfg.DeviceName, "controls", len(cfg.Controls))
-	reconcile(ctx, cfg, logger)
+	if err := reconcile(ctx, cfg, logger); err != nil && ctx.Err() == nil {
+		fatal("reconcile", err)
+	}
 	ticker := time.NewTicker(30 * time.Second)
 	defer ticker.Stop()
 	for {
@@ -60,14 +62,18 @@ func main() {
 		case <-ctx.Done():
 			return
 		case <-events:
-			reconcile(ctx, cfg, logger)
+			if err := reconcile(ctx, cfg, logger); err != nil && ctx.Err() == nil {
+				fatal("reconcile", err)
+			}
 		case <-ticker.C:
-			reconcile(ctx, cfg, logger)
+			if err := reconcile(ctx, cfg, logger); err != nil && ctx.Err() == nil {
+				fatal("reconcile", err)
+			}
 		}
 	}
 }
 
-func reconcile(ctx context.Context, cfg config, logger *slog.Logger) {
+func reconcile(ctx context.Context, cfg config, logger *slog.Logger) error {
 	var lastErr error
 	var lastOutput string
 	node := ""
@@ -77,24 +83,24 @@ func reconcile(ctx context.Context, cfg config, logger *slog.Logger) {
 		node, present, err = findDevice(cfg)
 		if err == nil && !present {
 			logger.Debug("webcam not present", "device", cfg.DeviceName)
-			return
+			return nil
 		}
 		if err != nil {
 			lastErr = err
 		} else if len(cfg.Controls) == 0 {
-			return
+			return nil
 		} else {
 			output, runErr := exec.CommandContext(ctx, v4l2ctlBin, "-d", node, "--set-ctrl="+strings.Join(cfg.Controls, ",")).CombinedOutput()
 			if runErr == nil {
 				logger.Info("webcam controls applied", "device", cfg.DeviceName, "node", node, "controls", len(cfg.Controls))
-				return
+				return nil
 			}
 			lastErr = runErr
 			lastOutput = strings.TrimSpace(string(output))
 		}
 		select {
 		case <-ctx.Done():
-			return
+			return nil
 		case <-time.After(time.Second):
 		}
 	}
@@ -102,12 +108,7 @@ func reconcile(ctx context.Context, cfg config, logger *slog.Logger) {
 	if lastErr != nil {
 		errorText = lastErr.Error()
 	}
-	logger.Error("webcam controls failed",
-		"device", cfg.DeviceName,
-		"node", node,
-		"error", errorText,
-		"output", lastOutput,
-	)
+	return fmt.Errorf("device %s: %s: %s", cfg.DeviceName, errorText, lastOutput)
 }
 
 func findDevice(cfg config) (string, bool, error) {
