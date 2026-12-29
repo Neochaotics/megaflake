@@ -36,6 +36,7 @@ Move these only after they meet the local cleanup rules.
 | `system/desktop/webcam.nix` | Shell one-shot replaced with a Go reconciler. |
 | `_packages/display-tools` | Go EDID and brightness tools. |
 | `_packages/bench-gpu` | Go GPU benchmark runner. |
+| `_packages/desktop-commands` | Compiled helpers for session commands previously chained through a shell. |
 | `_packages/install-tree` | Compiled file-tree builder for derivations. |
 | `_packages/firefox-search-build` | Compiled Firefox search-data builder. |
 | `_packages/svg-render` | Compiled SVG wallpaper renderer. |
@@ -44,7 +45,7 @@ Move these only after they meet the local cleanup rules.
 | `system/models/store.nix` | Reconciler wiring; module still needs tests and cleanup. |
 | `system/ai/local-llm.nix` | Needs configuration review and tests. |
 | `system/ai/opencode-local.nix` | Depends on the model store and local endpoint access policy. |
-| `system/desktop/lact.nix` | Not ready: writable configuration copy and admin control remain. |
+| `system/desktop/lact.nix` | Reads a read-only config from the store; local admin control still needs removal. |
 | `system/desktop/sunshine` settings in `host.nix` | Not ready: UI-managed configuration, firewall opening, and `capSysAdmin` remain. |
 | `system/desktop/hypridle.nix`, `hyprsunset.nix`, `waybar.nix` | Large home-manager ports; review and split before moving. |
 | `system/home/*` | Large ports; keep local until shell configuration and tests are settled. |
