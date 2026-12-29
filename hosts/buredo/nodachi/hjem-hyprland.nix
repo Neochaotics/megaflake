@@ -1,10 +1,19 @@
 {
   flake.modules.hjem.nodachi-hyprland =
-    { inputs, pkgs, ... }:
+    {
+      inputs,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       desktopCommand = "${
         inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.desktop-commands
       }/bin/desktop-command";
+      hyprctl =
+        lib.getExe' inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland
+          "hyprctl";
+      hyprlock = lib.getExe pkgs.hyprlock;
 
       crtShader = pkgs.writeText "crt.frag" ''
         #version 300 es
@@ -514,18 +523,18 @@
         settings = {
           general = {
             lock_cmd = "${desktopCommand} hyprlock-guard";
-            after_sleep_cmd = "hyprctl dispatch dpms on";
+            after_sleep_cmd = "${hyprctl} dispatch dpms on";
           };
 
           listener = [
             {
               timeout = 900;
-              on-timeout = "hyprlock";
+              on-timeout = "${hyprlock}";
             }
             {
               timeout = 1200;
-              on-timeout = "hyprctl dispatch dpms off";
-              on-resume = "hyprctl dispatch dpms on";
+              on-timeout = "${hyprctl} dispatch dpms off";
+              on-resume = "${hyprctl} dispatch dpms on";
             }
           ];
         };
