@@ -3,7 +3,7 @@
     { pkgs, ... }:
     {
       freedpom.hardware.lact = {
-        enable = false;
+        enable = true;
         configText = ''
           daemon:
             log_level: warn
@@ -12,9 +12,6 @@
 
           gpus:
             1002:73A5-1DA2:441D-0000:03:00.0:
-              # -100 mV undervolt: efficiency. After repasting, clpeak peak junction
-              # dropped from 110C to 77C, so this is comfortable margin.
-              voltage_offset: -100
               # 255W is the hardware floor (power1_cap_min); the driver clamps any
               # lower request up to it. Efficient/silent for desktop and compute.
               power_cap: 255.0
@@ -46,11 +43,10 @@
                   # Measured (bench v2 matrix): raising max_core_clock to 2725 with
                   # -85 mV gave +0.13% graphics score and -4% compute throughput,
                   # so clocks stay stock; the profile exists purely to grant extra
-                  # power headroom while keeping the proven -100 mV undervolt.
+                  # power headroom at stock voltage.
                   # 325W: card TBP spec is 335W (sysfs max 340W); post-repaste
                   # junction stays <80C at full load — large margin to the 95C
                   # bench-abort line.
-                  voltage_offset: -100
                   power_cap: 325.0
                   fan_control_enabled: true
                   fan_control_settings:
@@ -80,7 +76,6 @@
                   # rather than bursty graphics. The process rule selects it while
                   # llama-server is loaded; Gaming is listed first, so a running
                   # game always wins.
-                  voltage_offset: -100
                   power_cap: 255.0
                   fan_control_enabled: true
                   fan_control_settings:
@@ -104,7 +99,6 @@
                 1002:73A5-1DA2:441D-0000:03:00.0:
                   # VR profile: 325W headroom for sustained high-framerate VR.
                   # power_profile_mode 4 optimizes for low-latency VR render loops.
-                  voltage_offset: -100
                   power_cap: 325.0
                   performance_level: manual
                   power_profile_mode_index: 4
