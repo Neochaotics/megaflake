@@ -86,6 +86,7 @@ _: {
           };
 
           serviceConfig = {
+            Slice = "background-graphical.slice";
             ExecStart = "${lib.getExe cfg.package}";
             Restart = "on-failure";
             RestartSec = "2s";

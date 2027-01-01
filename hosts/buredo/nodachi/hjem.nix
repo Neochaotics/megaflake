@@ -33,6 +33,7 @@
           startLimitBurst = 10;
           unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
           serviceConfig = {
+            Slice = "background-graphical.slice";
             ExecStart = "${pkgs.hyprpaper}/bin/hyprpaper";
             Restart = "on-failure";
             RestartSec = "2s";
@@ -51,6 +52,7 @@
           startLimitBurst = 10;
           unitConfig.ConditionEnvironment = "WAYLAND_DISPLAY";
           serviceConfig = {
+            Slice = "background-graphical.slice";
             ExecStart = "${pkgs.mako}/bin/mako";
             Restart = "on-failure";
             RestartSec = "2s";
@@ -71,7 +73,6 @@
       };
 
       packages = with pkgs; [
-        inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.desktop-commands
         inputs.freedpom.packages.${pkgs.stdenv.hostPlatform.system}.sone-patched
         stremio-linux-shell
         warzone2100

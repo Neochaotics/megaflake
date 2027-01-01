@@ -56,6 +56,7 @@
         inputs.self.modules.nixos.rocm
         inputs.self.modules.nixos.ssh-agent-session
         inputs.self.modules.nixos.workstation-desktop
+        inputs.self.modules.nixos.workstation-slices
         inputs.self.modules.nixos.radio-mode
         inputs.self.modules.nixos.workstation-hardening
         inputs.self.modules.nixos.workstation-network

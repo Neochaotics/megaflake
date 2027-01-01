@@ -7,13 +7,11 @@
       ...
     }:
     let
-      desktopCommand = "${
-        inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.desktop-commands
-      }/bin/desktop-command";
       hyprctl =
         lib.getExe' inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland
           "hyprctl";
       hyprlock = lib.getExe pkgs.hyprlock;
+      uwsm = lib.getExe pkgs.uwsm;
 
       crtShader = pkgs.writeText "crt.frag" ''
         #version 300 es
@@ -374,17 +372,16 @@
           };
 
           bind = [
-            "SUPER, R, exec, ${desktopCommand} fuzzel-toggle"
-            "SUPER, B, exec, uwsm app -- firefox"
-            "SUPER ALT, B, exec, uwsm app -- chromium"
-            "SUPER, Return, exec, uwsm app -- foot"
-            "SUPER, V, exec, uwsm app -- pavucontrol"
-            "SUPER, I, exec, ${lib.getExe pkgs.iwmenu} -l fuzzel"
+            "SUPER, B, exec, ${uwsm} app -s a -- firefox"
+            "SUPER ALT, B, exec, ${uwsm} app -s a -- chromium"
+            "SUPER, Return, exec, ${uwsm} app -s a -- foot"
+            "SUPER, V, exec, ${uwsm} app -s a -- pavucontrol"
+            "SUPER, I, exec, ${uwsm} app -s a -- ${lib.getExe pkgs.iwmenu} -l fuzzel"
 
             "SUPER CTRL ALT, P, exec, systemctl poweroff"
             "SUPER CTRL ALT, R, exec, systemctl reboot"
-            "SUPER CTRL ALT, L, exec, hyprlock"
-            "SUPER CTRL ALT, K, exec, uwsm stop"
+            "SUPER CTRL ALT, L, exec, ${uwsm} app -s a -- ${hyprlock}"
+            "SUPER CTRL ALT, K, exec, ${uwsm} stop"
             "SUPER, W, killactive"
             "SUPER, S, layoutmsg, togglesplit"
             "SUPER, T, togglegroup"
@@ -392,8 +389,6 @@
             "SUPER, F10, togglefloating"
             "SUPER, F11, fullscreen, 0"
             "SUPER, F12, pin"
-            "SUPER, N, exec, ${desktopCommand} hypr-sunset identity"
-            "SUPER SHIFT, N, exec, ${desktopCommand} hypr-sunset warm"
             "SUPER CTRL, N, exec, makoctl mode -t do-not-disturb"
 
             "SUPER, H, movefocus, l"
@@ -475,6 +470,8 @@
             "idle_inhibit fullscreen, match:class ^(com.stremio.stremio)$"
             "no_dim 1, match:class ^(mpv)$"
             "no_dim 1, match:class ^(com.stremio.stremio)$"
+            "workspace name:steam, match:class ^(steam|Steam)$"
+            "workspace name:G, match:class ^(steam_app_.*)$"
             "no_dim 1, match:class ^(steam_app_.*)$"
             "fullscreen 1, match:class ^(steam_app_.*)"
             "immediate 1, match:class ^(steam_app_.*)"
@@ -484,6 +481,57 @@
         };
 
         extraConfig = ''
+          local function uwsm_app(slice, command)
+            hl.exec_cmd("${uwsm} app -s " .. slice .. " -- " .. command)
+          end
+
+          hl.bind("SUPER + R", function()
+            uwsm_app("a", "fuzzel")
+          end)
+
+          hl.bind("SUPER + N", function()
+            hl.exec_cmd("${hyprctl} hyprsunset gamma 100")
+            hl.exec_cmd("${hyprctl} hyprsunset identity")
+          end)
+
+          hl.bind("SUPER + SHIFT + N", function()
+            hl.exec_cmd("${hyprctl} hyprsunset gamma 60")
+            hl.exec_cmd("${hyprctl} hyprsunset temperature 3700")
+          end)
+
+          hl.bind("SUPER + ALT + G", hl.dsp.focus({ workspace = "name:steam" }))
+
+          local steam_launching = false
+          local function steam_running()
+            for _, window in ipairs(hl.get_windows()) do
+              if window.class == "steam" or window.class == "Steam" then
+                return true
+              end
+            end
+            return false
+          end
+
+          hl.on("workspace.active", function()
+            local workspace = hl.get_active_workspace()
+            if workspace == nil or workspace.name ~= "steam" then
+              return
+            end
+            if steam_launching or steam_running() then
+              return
+            end
+            steam_launching = true
+            uwsm_app("gaming.slice", "steam")
+            hl.timer(function()
+              steam_launching = false
+            end, { timeout = 30000, type = "oneshot" })
+          end)
+
+          hl.on("window.open", function()
+            if steam_running() then
+              steam_launching = false
+            end
+          end)
+
           local crt = false
           hl.bind("SUPER + CTRL + C", function()
             crt = not crt
@@ -523,14 +571,14 @@
         enable = true;
         settings = {
           general = {
-            lock_cmd = "${desktopCommand} hyprlock-guard";
+            lock_cmd = "${uwsm} app -s a -- ${hyprlock}";
             after_sleep_cmd = "${hyprctl} dispatch dpms on";
           };
 
           listener = [
             {
               timeout = 900;
-              on-timeout = "${hyprlock}";
+              on-timeout = "${uwsm} app -s a -- ${hyprlock}";
             }
             {
               timeout = 1200;

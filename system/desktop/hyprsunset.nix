@@ -88,6 +88,7 @@ _: {
           };
 
           serviceConfig = {
+            Slice = "background-graphical.slice";
             ExecStart = "${lib.getExe cfg.package}${
               lib.optionalString (cfg.extraArgs != [ ]) " ${lib.escapeShellArgs cfg.extraArgs}"
             }";

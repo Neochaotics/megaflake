@@ -57,7 +57,7 @@
               horizontal-pad = 30;
               vertical-pad = 12;
               inner-pad = 3;
-              launch-prefix = "uwsm app --";
+              launch-prefix = "uwsm app -s a --";
             };
             settings.border = {
               width = 2;
