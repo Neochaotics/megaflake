@@ -33,6 +33,9 @@ separate helper package:
 - Steam windows are placed on the `steam` workspace.
 - Steam games (`steam_app_*`) are placed on the `G` workspace, focused with
   `SUPER + G`.
+- `SUPER + M` focuses the `element` workspace on `HDMI-A-1`. Element windows
+  (`Element` or `element-desktop`) are placed there, and Element starts through
+  UWSM when the workspace is opened and no Element window exists.
 
-Steam is not an autostart program; it starts only when the Steam workspace is
-opened.
+Steam and Element are not autostart programs; they start only when their
+workspace is opened.

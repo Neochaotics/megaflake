@@ -471,6 +471,7 @@
             "no_dim 1, match:class ^(mpv)$"
             "no_dim 1, match:class ^(com.stremio.stremio)$"
             "workspace name:steam, match:class ^(steam|Steam)$"
+            "workspace name:element, match:class ^(Element|element-desktop)$"
             "workspace name:G, match:class ^(steam_app_.*)$"
             "no_dim 1, match:class ^(steam_app_.*)$"
             "fullscreen 1, match:class ^(steam_app_.*)"
@@ -481,6 +482,8 @@
         };
 
         extraConfig = ''
+          hl.workspace_rule({ workspace = "name:element", monitor = "HDMI-A-1" })
+
           local function uwsm_app(slice, command)
             hl.exec_cmd("${uwsm} app -s " .. slice .. " -- " .. command)
           end
@@ -500,12 +503,17 @@
           end)
 
           hl.bind("SUPER + ALT + G", hl.dsp.focus({ workspace = "name:steam" }))
+          hl.bind("SUPER + M", hl.dsp.focus({ workspace = "name:element" }))
 
           local steam_launching = false
-          local function steam_running()
+          local element_launching = false
+
+          local function has_window(classes)
             for _, window in ipairs(hl.get_windows()) do
-              if window.class == "steam" or window.class == "Steam" then
-                return true
+              for _, class in ipairs(classes) do
+                if window.class == class then
+                  return true
+                end
               end
             end
             return false
@@ -513,22 +521,37 @@
 
           hl.on("workspace.active", function()
             local workspace = hl.get_active_workspace()
-            if workspace == nil or workspace.name ~= "steam" then
+            if workspace == nil then
               return
             end
-            if steam_launching or steam_running() then
-              return
+
+            if workspace.name == "steam" then
+              if steam_launching or has_window({ "steam", "Steam" }) then
+                return
+              end
+              steam_launching = true
+              hl.timer(function()
+                steam_launching = false
+              end, { timeout = 30000, type = "oneshot" })
+              uwsm_app("gaming.slice", "steam")
+            elseif workspace.name == "element" then
+              if element_launching or has_window({ "Element", "element-desktop" }) then
+                return
+              end
+              element_launching = true
+              hl.timer(function()
+                element_launching = false
+              end, { timeout = 30000, type = "oneshot" })
+              uwsm_app("a", "element-desktop")
             end
-            steam_launching = true
-            uwsm_app("gaming.slice", "steam")
-            hl.timer(function()
-              steam_launching = false
-            end, { timeout = 30000, type = "oneshot" })
           end)
 
           hl.on("window.open", function()
-            if steam_running() then
+            if has_window({ "steam", "Steam" }) then
               steam_launching = false
+            end
+            if has_window({ "Element", "element-desktop" }) then
+              element_launching = false
             end
           end)
 
