@@ -33,7 +33,20 @@
         };
 
         environment.etc."lact/config.yaml".source = configFile;
-        systemd.services.lactd.restartTriggers = [ configFile ];
+        systemd.services.lactd = {
+          startLimitIntervalSec = 300;
+          startLimitBurst = 10;
+          restartTriggers = [ configFile ];
+          serviceConfig = {
+            # LACT refuses to start if a previous instance left its socket
+            # behind, and it has no socket-path option.
+            ExecStartPre = "${pkgs.coreutils}/bin/rm -f /run/lactd.sock";
+            RestartSec = "2s";
+            RestartSteps = 5;
+            RestartMaxDelaySec = "120s";
+            TimeoutStopSec = "10s";
+          };
+        };
       };
     };
 }
