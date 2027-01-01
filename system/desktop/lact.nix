@@ -32,12 +32,20 @@
           settings = { };
         };
 
-        environment.etc."lact/config.yaml".source = configFile;
+        systemd.tmpfiles.rules = [
+          "C+ /var/lib/lact/config.yaml 0644 root root - ${configFile}"
+        ];
+
         systemd.services.lactd = {
           startLimitIntervalSec = 300;
           startLimitBurst = 10;
           restartTriggers = [ configFile ];
           serviceConfig = {
+            # LACT 0.10 writes its config back on startup, so the desired
+            # config is copied into its writable state directory on activation.
+            StateDirectory = "lact";
+            StateDirectoryMode = "0750";
+            Environment = [ "LACT_DAEMON_CONFIG_DIR=/var/lib/lact" ];
             # LACT refuses to start if a previous instance left its socket
             # behind, and it has no socket-path option.
             ExecStartPre = "${pkgs.coreutils}/bin/rm -f /run/lactd.sock";
